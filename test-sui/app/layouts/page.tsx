@@ -1,4 +1,5 @@
-import { Avatar, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Header, Layout, PageHeader, Sidebar } from "supa-ui";
+import { Avatar, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Header, Layout, PageHeader, Sidebar } from "supa-ui";
+import CreateReportButton from "./create-report-button";
 
 const VERSION = "v0.3.13";
 
@@ -85,7 +86,7 @@ export default function LayoutsPage() {
                 <PageHeader
                     title="Dashboard overview"
                     description="A full-page preview of the Supa UI Layout, Header and Sidebar components."
-                    actions={<Button size="sm">Create report</Button>}
+                    actions={<CreateReportButton />}
                 />
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

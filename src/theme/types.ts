@@ -96,6 +96,14 @@ export type SupaUIComponentDefaults = {
         showCloseButton?: boolean;
         closeOnOverlayClick?: boolean;
     };
+    portalModal?: {
+        size?: "sm" | "md" | "lg" | "xl" | "full";
+        radius?: SupaUIRadius;
+        showCloseButton?: boolean;
+        showHandle?: boolean;
+        closeOnOverlayClick?: boolean;
+        transitionDuration?: number;
+    };
     dropdown?: {
         align?: "start" | "center" | "end";
         radius?: SupaUIRadius;
