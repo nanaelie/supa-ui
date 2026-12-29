@@ -22,28 +22,42 @@ export { default as Layout } from "./layout/layout";
 export { default as PageHeader } from "./shared/page-header";
 export { default as EmptyState } from "./shared/empty-state";
 export { default as LoadingState } from "./shared/loading-state";
+export { default as SupaUIProvider, useSupaUI, useComponentDefaults, SUPA_UI_PRESETS, themeToCssVars } from "./theme/provider";
 export { cn, cx } from "./lib/cn";
 
-export type { ButtonProps } from "./ui/button";
-export type { InputProps } from "./ui/input";
-export type { SelectProps, SelectOption } from "./ui/select";
-export type { TextareaProps } from "./ui/textarea";
-export type { CheckboxProps } from "./ui/checkbox";
+export type {
+    SupaUITheme,
+    SupaUIColorTokens,
+    SupaUIComponentDefaults,
+    SupaUIContextValue,
+    SupaUIDensity,
+    SupaUIMode,
+    SupaUIRadius,
+    SlotClassNames,
+    SlotStyles
+} from "./theme/types";
+export type { SupaUIProviderProps } from "./theme/provider";
+
+export type { ButtonProps, ButtonSlot } from "./ui/button";
+export type { InputProps, InputSlot } from "./ui/input";
+export type { SelectProps, SelectOption, SelectSlot } from "./ui/select";
+export type { TextareaProps, TextareaSlot } from "./ui/textarea";
+export type { CheckboxProps, CheckboxSlot } from "./ui/checkbox";
 export type { BadgeProps } from "./ui/badge";
-export type { AvatarProps } from "./ui/avatar";
+export type { AvatarProps, AvatarSlot } from "./ui/avatar";
 export type { SpinnerProps } from "./ui/spinner";
-export type { ModalProps } from "./ui/modal";
-export type { LinkProps } from "./ui/link";
-export type { TabItem, TabsProps } from "./ui/tabs";
-export type { DropdownEntry, DropdownProps } from "./ui/dropdown";
+export type { ModalProps, ModalSlot } from "./ui/modal";
+export type { LinkProps, LinkSlot } from "./ui/link";
+export type { TabItem, TabsProps, TabsSlot } from "./ui/tabs";
+export type { DropdownEntry, DropdownProps, DropdownSlot } from "./ui/dropdown";
 export type { CardProps, CardHeaderProps } from "./ui/card";
-export type { HeaderProps, HeaderSegment } from "./layout/header";
-export type { NavbarItem, NavbarProps } from "./layout/navbar";
-export type { SidebarProps, SidebarGroup } from "./layout/sidebar";
-export type { FooterProps, FooterColumn } from "./layout/footer";
+export type { HeaderProps, HeaderSegment, HeaderSlot } from "./layout/header";
+export type { NavbarItem, NavbarProps, NavbarSlot } from "./layout/navbar";
+export type { SidebarProps, SidebarGroup, SidebarSlot } from "./layout/sidebar";
+export type { FooterProps, FooterColumn, FooterSlot } from "./layout/footer";
 export type { ContainerProps } from "./layout/container";
-export type { LayoutProps } from "./layout/layout";
-export type { PageHeaderProps } from "./shared/page-header";
-export type { EmptyStateProps } from "./shared/empty-state";
-export type { LoadingStateProps } from "./shared/loading-state";
-export type { ToastVariant, ToastEvent, ToastInput, AlertEvent, ConfirmEvent, ToastlyPosition, ToastlyProviderProps } from "./toastly/types";
+export type { LayoutProps, LayoutSlot } from "./layout/layout";
+export type { PageHeaderProps, PageHeaderSlot } from "./shared/page-header";
+export type { EmptyStateProps, EmptyStateSlot } from "./shared/empty-state";
+export type { LoadingStateProps, LoadingStateSlot } from "./shared/loading-state";
+export type { ToastVariant, ToastEvent, ToastInput, AlertEvent, ConfirmEvent, ToastlyPosition, ToastlyProviderProps, ToastlySlot } from "./toastly/types";

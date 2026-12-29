@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { SlotClassNames, SlotStyles, SupaUIRadius } from "../theme/types";
 
 export type ToastVariant = "info" | "success" | "warning" | "error";
 
@@ -9,6 +10,8 @@ export type ToastlyPosition =
     | "tl" | "tc" | "tr"
     | "lc" | "c" | "rc"
     | "bl" | "bc" | "br";
+
+export type ToastlySlot = "region" | "toast" | "icon" | "title" | "message" | "closeButton";
 
 export type ToastEvent = {
     id?: string;
@@ -45,6 +48,10 @@ export type ToastlyProviderProps = {
     position?: ToastlyPosition;
     duration?: number | `${number}`;
     maxVisible?: number;
+    radius?: SupaUIRadius;
+    icons?: Partial<Record<ToastVariant, React.ReactNode>>;
+    classNames?: SlotClassNames<ToastlySlot>;
+    styles?: SlotStyles<ToastlySlot>;
 };
 
 export type ToastInput = string | ToastEvent;

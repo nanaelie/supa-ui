@@ -1,10 +1,20 @@
+"use client";
+
+import * as React from "react";
 import { cn, cx } from "../lib/cn";
+import { useComponentDefaults } from "../theme/provider";
+import type { SlotClassNames, SlotStyles } from "../theme/types";
 
 export type SpinnerProps = {
     size?: "sm" | "md" | "lg";
     variant?: "default" | "primary" | "current";
     label?: string;
+    thickness?: string | number;
+    speed?: string;
     className?: string;
+    style?: React.CSSProperties;
+    classNames?: SlotClassNames<"root">;
+    styles?: SlotStyles<"root">;
 };
 
 const SIZES: Record<NonNullable<SpinnerProps["size"]>, string> = {
@@ -20,23 +30,40 @@ const VARIANTS: Record<NonNullable<SpinnerProps["variant"]>, string> = {
 };
 
 export default function Spinner({
-    size = "md",
-    variant = "default",
+    size: sizeProp,
+    variant: variantProp,
     label = "Loading",
-    className
+    thickness,
+    speed,
+    className,
+    style,
+    classNames,
+    styles
 }: SpinnerProps) {
+    const ctx = useComponentDefaults("spinner");
+    const size = sizeProp ?? ctx.defaults.size ?? "md";
+    const variant = variantProp ?? ctx.defaults.variant ?? "default";
+
+    const customStyle: React.CSSProperties = {
+        ...(thickness !== undefined ? { borderWidth: thickness } : undefined),
+        ...(speed !== undefined ? { animationDuration: speed } : undefined),
+        ...styles?.root,
+        ...style
+    };
+
     return (
         <span
             data-supa-ui="spinner"
             role="status"
             aria-label={label}
+            style={customStyle}
             className={cx(
                 cn(
                     "inline-block shrink-0 motion-safe:animate-spin rounded-full border-r-transparent",
                     SIZES[size],
                     VARIANTS[variant]
                 ),
-                className
+                cx(ctx.className ?? "", cx(classNames?.root ?? "", className))
             )}
         />
     );

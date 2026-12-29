@@ -5,7 +5,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @source "./tailwind-candidates.txt";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-sui-theme="dark"], [data-sui-theme="dark"] *));
 
 /*
  * Everything outside Tailwind's `sui:` utility layer is strictly scoped to
@@ -17,8 +17,19 @@
         color-scheme: light;
     }
 
-    .dark [data-supa-ui] {
+    .dark [data-supa-ui],
+    [data-sui-theme="dark"] [data-supa-ui],
+    [data-supa-ui][data-sui-theme="dark"] {
         color-scheme: dark;
+    }
+
+    [data-sui-theme="light"] [data-supa-ui],
+    [data-supa-ui][data-sui-theme="light"] {
+        color-scheme: light;
+    }
+
+    [data-supa-ui="theme-root"] [data-supa-ui] {
+        font-family: var(--sui-font-sans, inherit);
     }
 
     [data-supa-ui],

@@ -27,11 +27,22 @@ import {
     Select,
     Sidebar,
     Spinner,
+    SUPA_UI_PRESETS,
+    SupaUIProvider,
     Tabs,
     Textarea,
     ToastlyProvider,
-    toastly
+    toastly,
+    type SupaUIDensity,
+    type SupaUIRadius,
+    type SupaUITheme
 } from "supa-ui";
+
+type PresetKey = keyof typeof SUPA_UI_PRESETS;
+const radiusOptions: SupaUIRadius[] = ["none", "sm", "md", "lg", "full"];
+const densityOptions: SupaUIDensity[] = ["compact", "comfortable", "spacious"];
+const cardVariantOptions = ["default", "elevated", "flat", "outline"] as const;
+const inputVariantOptions = ["default", "filled"] as const;
 
 const pages = [
     { id: "actions", label: "Actions", description: "Boutons, badges, avatars, liens, cartes et états de chargement." },
@@ -166,6 +177,35 @@ export default function Home() {
     const [toastX, setToastX] = useState<number>(24);
     const [toastY, setToastY] = useState<number>(24);
 
+    const [preset, setPreset] = useState<PresetKey>("emerald");
+    const [radius, setRadius] = useState<SupaUIRadius>("md");
+    const [density, setDensity] = useState<SupaUIDensity>("comfortable");
+    const [cardVariant, setCardVariant] = useState<(typeof cardVariantOptions)[number]>("default");
+    const [inputVariant, setInputVariant] = useState<(typeof inputVariantOptions)[number]>("default");
+
+    const theme: SupaUITheme = {
+        mode: dark ? "dark" : "light",
+        colors: SUPA_UI_PRESETS[preset].colors,
+        radius,
+        density,
+        defaults: {
+            card: { variant: cardVariant },
+            input: { variant: inputVariant },
+            select: { variant: inputVariant },
+            textarea: { variant: inputVariant }
+        }
+    };
+
+    const copyTheme = async () => {
+        const snippet = `<SupaUIProvider\n  theme={{\n    mode: "${dark ? "dark" : "light"}",\n    colors: SUPA_UI_PRESETS.${preset}.colors,\n    radius: "${radius}",\n    density: "${density}",\n    defaults: {\n      card: { variant: "${cardVariant}" },\n      input: { variant: "${inputVariant}" },\n      select: { variant: "${inputVariant}" },\n      textarea: { variant: "${inputVariant}" }\n    }\n  }}\n>\n  {/* your app */}\n</SupaUIProvider>`;
+        try {
+            await navigator.clipboard.writeText(snippet);
+            toastly.success("Thème copié dans le presse-papiers.");
+        } catch {
+            toastly.error("Impossible de copier le thème.");
+        }
+    };
+
     const current = pages[page];
     const emailError = email.length > 0 && !/^\S+@\S+\.\S+$/.test(email) ? "Adresse e-mail invalide." : undefined;
     const messageLimit = 200;
@@ -251,8 +291,9 @@ export default function Home() {
     );
 
     return (
-        <ToastlyProvider position={toastPosition} maxVisible={4}>
-            <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-background text-foreground">
+        <SupaUIProvider theme={theme}>
+            <ToastlyProvider position={toastPosition} maxVisible={4}>
+                <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-background text-foreground">
                 <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 sm:px-6">
                     <div className="flex items-center gap-3">
                         <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -302,6 +343,96 @@ export default function Home() {
                                 </Button>
                             ))}
                         </nav>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-2.5 text-xs">
+                            <div className="flex items-center gap-1.5" role="group" aria-label="Preset de couleur">
+                                <span className="text-foreground-muted">Accent</span>
+                                {(Object.entries(SUPA_UI_PRESETS) as [PresetKey, (typeof SUPA_UI_PRESETS)[PresetKey]][]).map(([key, value]) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        title={value.label}
+                                        aria-label={value.label}
+                                        aria-pressed={preset === key}
+                                        onClick={() => setPreset(key)}
+                                        className={`size-5 rounded-full border transition-transform ${
+                                            preset === key ? "scale-110 border-foreground ring-2 ring-border" : "border-border opacity-80 hover:opacity-100"
+                                        }`}
+                                        style={{ backgroundColor: value.colors.primary }}
+                                    />
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-1" role="group" aria-label="Rayon">
+                                <span className="mr-1 text-foreground-muted">Radius</span>
+                                {radiusOptions.map((option) => (
+                                    <Button
+                                        key={option}
+                                        size="tiny"
+                                        variant={radius === option ? "secondary" : "ghost"}
+                                        aria-pressed={radius === option}
+                                        onClick={() => setRadius(option)}
+                                    >
+                                        {option}
+                                    </Button>
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-1" role="group" aria-label="Densité">
+                                <span className="mr-1 text-foreground-muted">Density</span>
+                                {densityOptions.map((option) => (
+                                    <Button
+                                        key={option}
+                                        size="tiny"
+                                        variant={density === option ? "secondary" : "ghost"}
+                                        aria-pressed={density === option}
+                                        onClick={() => setDensity(option)}
+                                    >
+                                        {option}
+                                    </Button>
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-1" role="group" aria-label="Variante de carte">
+                                <span className="mr-1 text-foreground-muted">Card</span>
+                                {cardVariantOptions.map((option) => (
+                                    <Button
+                                        key={option}
+                                        size="tiny"
+                                        variant={cardVariant === option ? "secondary" : "ghost"}
+                                        aria-pressed={cardVariant === option}
+                                        onClick={() => setCardVariant(option)}
+                                    >
+                                        {option}
+                                    </Button>
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-1" role="group" aria-label="Variante de champ">
+                                <span className="mr-1 text-foreground-muted">Input</span>
+                                {inputVariantOptions.map((option) => (
+                                    <Button
+                                        key={option}
+                                        size="tiny"
+                                        variant={inputVariant === option ? "secondary" : "ghost"}
+                                        aria-pressed={inputVariant === option}
+                                        onClick={() => setInputVariant(option)}
+                                    >
+                                        {option}
+                                    </Button>
+                                ))}
+                            </div>
+
+                            <Button
+                                size="tiny"
+                                variant="outline"
+                                leftIcon={<Icon name="copy" />}
+                                onClick={copyTheme}
+                                className="ml-auto"
+                            >
+                                Copy theme
+                            </Button>
+                        </div>
                     </div>
 
                     <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
@@ -1116,5 +1247,6 @@ export default function Home() {
                 </main>
             </div>
         </ToastlyProvider>
+        </SupaUIProvider>
     );
 }

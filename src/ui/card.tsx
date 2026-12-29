@@ -1,5 +1,9 @@
+"use client";
+
 import * as React from "react";
 import { cn, cx } from "../lib/cn";
+import { RADIUS_CLASS_MAP, useComponentDefaults } from "../theme/provider";
+import type { SlotClassNames, SlotStyles, SupaUIRadius } from "../theme/types";
 
 type DivProps = React.HTMLAttributes<HTMLDivElement>;
 
@@ -7,11 +11,17 @@ export type CardHeaderProps = {
     bordered?: boolean;
 } & DivProps;
 
-export function CardHeader({ bordered = true, className, ...props }: CardHeaderProps) {
+export function CardHeader({ bordered, className, ...props }: CardHeaderProps) {
+    const ctx = useComponentDefaults("card");
+    const showBorder = bordered ?? ctx.defaults.headerBordered ?? true;
+
     return (
         <div
             className={cx(
-                cn("flex flex-col gap-1 px-5 py-4", bordered && "border-b border-border"),
+                cn(
+                    "flex flex-col gap-1 px-[var(--sui-card-px)] py-[var(--sui-card-py)]",
+                    showBorder && "border-b border-border"
+                ),
                 className
             )}
             {...props}
@@ -43,7 +53,7 @@ export function CardDescription({ className, ...props }: React.HTMLAttributes<HT
 export function CardContent({ className, ...props }: DivProps) {
     return (
         <div
-            className={cx(cn("px-5 py-4"), className)}
+            className={cx(cn("px-[var(--sui-card-px)] py-[var(--sui-card-py)]"), className)}
             {...props}
             data-supa-ui="card-content"
         />
@@ -54,7 +64,7 @@ export function CardFooter({ className, ...props }: DivProps) {
     return (
         <div
             className={cx(
-                cn("flex flex-wrap items-center gap-2 border-t border-border px-5 py-3"),
+                cn("flex flex-wrap items-center gap-2 border-t border-border px-[var(--sui-card-px)] py-3"),
                 className
             )}
             {...props}
@@ -64,23 +74,50 @@ export function CardFooter({ className, ...props }: DivProps) {
 }
 
 export type CardProps = {
+    variant?: "default" | "elevated" | "flat" | "outline";
+    radius?: SupaUIRadius;
     interactive?: boolean;
+    classNames?: SlotClassNames<"root">;
+    styles?: SlotStyles<"root">;
 } & DivProps;
 
+const VARIANTS: Record<NonNullable<CardProps["variant"]>, string> = {
+    default: "border border-border bg-card",
+    elevated: "border border-border bg-card shadow-[var(--sui-shadow-card)]",
+    flat: "border border-transparent bg-muted/60",
+    outline: "border border-border-strong bg-transparent"
+};
+
 const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
-    { interactive = false, className, ...props },
+    {
+        variant: variantProp,
+        radius: radiusProp,
+        interactive = false,
+        className,
+        classNames,
+        styles,
+        style,
+        ...props
+    },
     ref
 ) {
+    const ctx = useComponentDefaults("card");
+    const variant = variantProp ?? ctx.defaults.variant ?? "default";
+    const radius = radiusProp ?? ctx.defaults.radius;
+
     return (
         <div
             ref={ref}
+            style={{ ...styles?.root, ...style }}
             className={cx(
                 cn(
-                    "overflow-hidden rounded-lg border border-border bg-card text-card-foreground",
+                    "overflow-hidden text-card-foreground",
+                    radius ? RADIUS_CLASS_MAP[radius] : "rounded-[var(--sui-radius-lg)]",
+                    VARIANTS[variant],
                     interactive &&
-                        "cursor-pointer transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        "cursor-pointer transition-[border-color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 ),
-                className
+                cx(ctx.className ?? "", cx(classNames?.root ?? "", className))
             )}
             {...props}
             data-supa-ui="card"

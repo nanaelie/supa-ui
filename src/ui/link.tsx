@@ -1,5 +1,11 @@
+"use client";
+
 import * as React from "react";
 import { cn, cx } from "../lib/cn";
+import { RADIUS_CLASS_MAP, useComponentDefaults } from "../theme/provider";
+import type { SlotClassNames, SlotStyles, SupaUIRadius } from "../theme/types";
+
+export type LinkSlot = "root" | "icon" | "label";
 
 export type LinkProps = {
     url: string;
@@ -10,6 +16,9 @@ export type LinkProps = {
     as?: React.ElementType;
     variant?: "default" | "primary" | "secondary" | "ghost";
     size?: "sm" | "md" | "lg";
+    radius?: SupaUIRadius;
+    classNames?: SlotClassNames<LinkSlot>;
+    styles?: SlotStyles<LinkSlot>;
 } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">;
 
 const VARIANTS: Record<NonNullable<LinkProps["variant"]>, string> = {
@@ -32,14 +41,22 @@ export default function Link({
     active = false,
     external = false,
     as,
-    variant = "default",
-    size = "md",
+    variant: variantProp,
+    size: sizeProp,
+    radius: radiusProp,
     className,
+    classNames,
+    styles,
+    style,
     children,
     target,
     rel,
     ...props
 }: LinkProps) {
+    const ctx = useComponentDefaults("link");
+    const variant = variantProp ?? ctx.defaults.variant ?? "default";
+    const size = sizeProp ?? ctx.defaults.size ?? "md";
+    const radius = radiusProp ?? ctx.defaults.radius;
     const Component = as ?? "a";
 
     return (
@@ -49,20 +66,32 @@ export default function Link({
             rel={external ? "noopener noreferrer" : rel}
             data-active={active || undefined}
             aria-current={active ? "page" : undefined}
+            style={{ ...styles?.root, ...style }}
             className={cx(
                 cn(
-                    "inline-flex w-full items-center gap-2 overflow-hidden whitespace-nowrap rounded-md text-left outline-none transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-ring active:bg-accent [&>span:last-child]:truncate [&>svg]:shrink-0",
+                    "inline-flex w-full items-center gap-2 overflow-hidden whitespace-nowrap text-left outline-none transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-ring active:bg-accent [&>span:last-child]:truncate [&>svg]:shrink-0",
+                    radius ? RADIUS_CLASS_MAP[radius] : "rounded-[var(--sui-radius-md)]",
                     VARIANTS[variant],
                     SIZES[size],
                     active && "bg-accent font-medium text-foreground"
                 ),
-                className
+                cx(ctx.className ?? "", cx(classNames?.root ?? "", className))
             )}
             {...props}
             data-supa-ui="link"
         >
-            {icon}
-            {text ? <span>{text}</span> : children}
+            {icon && (
+                <span style={styles?.icon} className={cx(cn("inline-flex shrink-0 items-center"), classNames?.icon)}>
+                    {icon}
+                </span>
+            )}
+            {text ? (
+                <span style={styles?.label} className={cx(cn("truncate"), classNames?.label)}>
+                    {text}
+                </span>
+            ) : (
+                children
+            )}
         </Component>
     );
 }

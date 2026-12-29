@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-sui-theme="light"] {
     --sui-background: #ffffff;
     --sui-foreground: #171717;
     --sui-card: #ffffff;
@@ -34,8 +35,24 @@
     --sui-info-text: #1d4ed8;
     --sui-popover: #ffffff;
     --sui-button-shadow-raised: 0 1px 2px rgb(0 0 0 / 8%), inset 0 1px 0 rgb(255 255 255 / 22%);
+    --sui-shadow-card: 0 1px 3px rgb(0 0 0 / 6%), 0 1px 2px rgb(0 0 0 / 4%);
     --sui-shadow-popover: 0 10px 30px -10px rgb(0 0 0 / 16%), 0 2px 8px -2px rgb(0 0 0 / 8%);
     --sui-shadow-modal: 0 24px 60px -12px rgb(0 0 0 / 28%), 0 4px 16px -4px rgb(0 0 0 / 12%);
+
+    --sui-radius-sm: 4px;
+    --sui-radius-md: 6px;
+    --sui-radius-lg: 8px;
+    --sui-radius-xl: 12px;
+    --sui-radius-control: 4px;
+
+    --sui-card-px: 1.25rem;
+    --sui-card-py: 1rem;
+    --sui-control-h-sm: 2rem;
+    --sui-control-h-md: 2.25rem;
+    --sui-control-h-lg: 2.5rem;
+    --sui-control-px-sm: 0.625rem;
+    --sui-control-px-md: 0.75rem;
+    --sui-control-px-lg: 0.875rem;
 
     --sui-link-padding-x-sm: 0.5rem;
     --sui-link-padding-y-sm: 0;
@@ -58,7 +75,8 @@
     --sui-layout-sidebar-width: 240px;
 }
 
-.dark {
+.dark,
+[data-sui-theme="dark"] {
     --sui-background: #141416;
     --sui-foreground: #f2f2f3;
     --sui-card: #1b1b1e;
@@ -94,6 +112,7 @@
     --sui-info-text: #93c5fd;
     --sui-popover: #1b1b1e;
     --sui-button-shadow-raised: 0 1px 2px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 12%);
+    --sui-shadow-card: 0 2px 8px rgb(0 0 0 / 32%), 0 1px 2px rgb(0 0 0 / 22%);
     --sui-shadow-popover: 0 12px 36px -8px rgb(0 0 0 / 55%), 0 2px 10px -2px rgb(0 0 0 / 35%);
     --sui-shadow-modal: 0 24px 64px -12px rgb(0 0 0 / 68%), 0 4px 18px -4px rgb(0 0 0 / 45%);
 }

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { cn, cx } from "../lib/cn";
+import { RADIUS_CLASS_MAP, useComponentDefaults } from "../theme/provider";
+import type { SlotClassNames, SlotStyles, SupaUIRadius } from "../theme/types";
 
 export type TabItem = {
     value: string;
@@ -11,6 +13,8 @@ export type TabItem = {
     disabled?: boolean;
 };
 
+export type TabsSlot = "root" | "list" | "tab" | "panel";
+
 export type TabsProps = {
     items: TabItem[];
     value?: string;
@@ -18,8 +22,12 @@ export type TabsProps = {
     onChange?: (value: string) => void;
     variant?: "underline" | "segmented";
     size?: "sm" | "md";
+    radius?: SupaUIRadius;
     fullWidth?: boolean;
     className?: string;
+    style?: React.CSSProperties;
+    classNames?: SlotClassNames<TabsSlot>;
+    styles?: SlotStyles<TabsSlot>;
 };
 
 export default function Tabs({
@@ -27,11 +35,20 @@ export default function Tabs({
     value,
     defaultValue,
     onChange,
-    variant = "underline",
-    size = "md",
+    variant: variantProp,
+    size: sizeProp,
+    radius: radiusProp,
     fullWidth = false,
-    className
+    className,
+    style,
+    classNames,
+    styles
 }: TabsProps) {
+    const ctx = useComponentDefaults("tabs");
+    const variant = variantProp ?? ctx.defaults.variant ?? "underline";
+    const size = sizeProp ?? ctx.defaults.size ?? "md";
+    const radius = radiusProp ?? ctx.defaults.radius;
+
     const [inner, setInner] = React.useState(defaultValue ?? items[0]?.value);
     const current = value ?? inner;
     const baseId = React.useId();
@@ -65,18 +82,29 @@ export default function Tabs({
     return (
         <div
             data-supa-ui="tabs"
-            className={cx(cn("flex w-full flex-col gap-4"), className)}
+            style={{ ...styles?.root, ...style }}
+            className={cx(
+                cn("flex w-full flex-col gap-4"),
+                cx(ctx.className ?? "", cx(classNames?.root ?? "", className))
+            )}
         >
             <div
                 role="tablist"
                 aria-orientation="horizontal"
                 onKeyDown={onKeyDown}
-                className={cn(
-                    "flex items-center overflow-x-auto",
-                    isSegmented
-                        ? "w-fit max-w-full gap-1 rounded-lg bg-muted p-1"
-                        : "gap-1 border-b border-border",
-                    fullWidth && "w-full"
+                style={styles?.list}
+                className={cx(
+                    cn(
+                        "flex items-center overflow-x-auto",
+                        isSegmented
+                            ? [
+                                  "w-fit max-w-full gap-1 bg-muted p-1",
+                                  radius ? RADIUS_CLASS_MAP[radius] : "rounded-[var(--sui-radius-lg)]"
+                              ]
+                            : "gap-1 border-b border-border",
+                        fullWidth && "w-full"
+                    ),
+                    classNames?.list
                 )}
             >
                 {items.map((item) => {
@@ -92,23 +120,27 @@ export default function Tabs({
                             tabIndex={selected ? 0 : -1}
                             disabled={item.disabled}
                             onClick={() => select(item.value)}
-                            className={cn(
-                                "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
-                                fullWidth && "flex-1",
-                                size === "sm" ? "h-8 px-2.5 text-xs" : "h-9 px-3 text-sm",
-                                isSegmented
-                                    ? [
-                                          "rounded-md",
-                                          selected
-                                              ? "bg-card text-foreground shadow-xs"
-                                              : "text-foreground-muted hover:text-foreground"
-                                      ]
-                                    : [
-                                          "-mb-px border-b-2",
-                                          selected
-                                              ? "border-primary text-foreground"
-                                              : "border-transparent text-foreground-muted hover:border-border-strong hover:text-foreground"
-                                      ]
+                            style={styles?.tab}
+                            className={cx(
+                                cn(
+                                    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+                                    fullWidth && "flex-1",
+                                    size === "sm" ? "h-8 px-2.5 text-xs" : "h-9 px-3 text-sm",
+                                    isSegmented
+                                        ? [
+                                              radius ? RADIUS_CLASS_MAP[radius] : "rounded-[var(--sui-radius-md)]",
+                                              selected
+                                                  ? "bg-card text-foreground shadow-xs"
+                                                  : "text-foreground-muted hover:text-foreground"
+                                          ]
+                                        : [
+                                              "-mb-px border-b-2",
+                                              selected
+                                                  ? "border-primary text-foreground"
+                                                  : "border-transparent text-foreground-muted hover:border-border-strong hover:text-foreground"
+                                          ]
+                                ),
+                                classNames?.tab
                             )}
                         >
                             {item.icon}
@@ -124,7 +156,11 @@ export default function Tabs({
                     id={`${baseId}-panel-${active.value}`}
                     aria-labelledby={`${baseId}-tab-${active.value}`}
                     tabIndex={0}
-                    className={cn("outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background")}
+                    style={styles?.panel}
+                    className={cx(
+                        cn("outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"),
+                        classNames?.panel
+                    )}
                 >
                     {active.content}
                 </div>

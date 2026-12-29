@@ -1,8 +1,14 @@
+"use client";
+
 import * as React from "react";
 import { cn, cx } from "../lib/cn";
+import { useComponentDefaults } from "../theme/provider";
+import type { SlotClassNames, SlotStyles } from "../theme/types";
 
 export type ContainerProps = {
     size?: "sm" | "md" | "lg" | "xl" | "full";
+    classNames?: SlotClassNames<"root">;
+    styles?: SlotStyles<"root">;
 } & React.HTMLAttributes<HTMLDivElement>;
 
 const SIZES: Record<NonNullable<ContainerProps["size"]>, string> = {
@@ -13,10 +19,24 @@ const SIZES: Record<NonNullable<ContainerProps["size"]>, string> = {
     full: "max-w-none"
 };
 
-export default function Container({ size = "xl", className, ...props }: ContainerProps) {
+export default function Container({
+    size: sizeProp,
+    className,
+    classNames,
+    styles,
+    style,
+    ...props
+}: ContainerProps) {
+    const ctx = useComponentDefaults("container");
+    const size = sizeProp ?? ctx.defaults.size ?? "xl";
+
     return (
         <div
-            className={cx(cn("mx-auto w-full px-4 sm:px-6 lg:px-8", SIZES[size]), className)}
+            style={{ ...styles?.root, ...style }}
+            className={cx(
+                cn("mx-auto w-full px-4 sm:px-6 lg:px-8", SIZES[size]),
+                cx(ctx.className ?? "", cx(classNames?.root ?? "", className))
+            )}
             {...props}
             data-supa-ui="container"
         />

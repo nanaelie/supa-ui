@@ -2,12 +2,19 @@
 
 import * as React from "react";
 import { cn, cx } from "../lib/cn";
+import { RADIUS_CLASS_MAP, useComponentDefaults } from "../theme/provider";
+import type { SlotClassNames, SlotStyles, SupaUIRadius } from "../theme/types";
+
+export type AvatarSlot = "root" | "image" | "fallback";
 
 export type AvatarProps = {
     src?: string;
     name?: string;
     size?: "xs" | "sm" | "md" | "lg" | "xl";
+    radius?: SupaUIRadius;
     fallback?: React.ReactNode;
+    classNames?: SlotClassNames<AvatarSlot>;
+    styles?: SlotStyles<AvatarSlot>;
 } & React.HTMLAttributes<HTMLSpanElement>;
 
 const SIZES: Record<NonNullable<AvatarProps["size"]>, string> = {
@@ -21,11 +28,18 @@ const SIZES: Record<NonNullable<AvatarProps["size"]>, string> = {
 export default function Avatar({
     src,
     name = "",
-    size = "md",
+    size: sizeProp,
+    radius: radiusProp,
     fallback,
     className,
+    classNames,
+    styles,
+    style,
     ...props
 }: AvatarProps) {
+    const ctx = useComponentDefaults("avatar");
+    const size = sizeProp ?? ctx.defaults.size ?? "md";
+    const radius = radiusProp ?? ctx.defaults.radius ?? "full";
     const [failed, setFailed] = React.useState(false);
 
     React.useEffect(() => {
@@ -44,12 +58,14 @@ export default function Avatar({
 
     return (
         <span
+            style={{ ...styles?.root, ...style }}
             className={cx(
                 cn(
-                    "inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full border border-border bg-muted font-medium text-foreground-light",
+                    "inline-flex shrink-0 select-none items-center justify-center overflow-hidden border border-border bg-muted font-medium text-foreground-light",
+                    RADIUS_CLASS_MAP[radius],
                     SIZES[size]
                 ),
-                className
+                cx(ctx.className ?? "", cx(classNames?.root ?? "", className))
             )}
             aria-label={props["aria-label"] ?? (!showImage && name ? name : undefined)}
             {...props}
@@ -61,25 +77,31 @@ export default function Avatar({
                     alt={name}
                     referrerPolicy="no-referrer"
                     onError={() => setFailed(true)}
-                    className={cn("size-full object-cover")}
+                    style={styles?.image}
+                    className={cx(cn("size-full object-cover"), classNames?.image)}
                 />
             ) : (
-                fallback ??
-                (initials || (
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                        className={cn("size-[55%] text-foreground-muted")}
-                    >
-                        <circle cx="12" cy="8.5" r="3.5" />
-                        <path d="M5 19.5c1.5-3.2 4-4.5 7-4.5s5.5 1.3 7 4.5" />
-                    </svg>
-                ))
+                <span
+                    style={styles?.fallback}
+                    className={cx(cn("inline-flex size-full items-center justify-center"), classNames?.fallback)}
+                >
+                    {fallback ??
+                        (initials || (
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className={cn("size-[55%] text-foreground-muted")}
+                            >
+                                <circle cx="12" cy="8.5" r="3.5" />
+                                <path d="M5 19.5c1.5-3.2 4-4.5 7-4.5s5.5 1.3 7 4.5" />
+                            </svg>
+                        ))}
+                </span>
             )}
         </span>
     );

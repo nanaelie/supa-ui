@@ -5,8 +5,17 @@ import Modal from "../ui/modal";
 import Button from "../ui/button";
 import Spinner from "../ui/spinner";
 import { cn, cx } from "../lib/cn";
+import { RADIUS_CLASS_MAP, useComponentDefaults } from "../theme/provider";
+import type { SlotClassNames, SlotStyles, SupaUIRadius } from "../theme/types";
 import { TOASTLY_EVENTS } from "./toastly";
-import type { AlertEvent, ConfirmEvent, ToastEvent, ToastVariant, ToastlyProviderProps } from "./types";
+import type {
+    AlertEvent,
+    ConfirmEvent,
+    ToastEvent,
+    ToastVariant,
+    ToastlyProviderProps,
+    ToastlySlot
+} from "./types";
 
 type StoredToast = ToastEvent & { id: string };
 
@@ -44,6 +53,10 @@ const ICON_PATHS: Record<ToastVariant, React.ReactNode> = {
 
 function ToastCard({
     toast,
+    radius,
+    icons,
+    classNames,
+    styles,
     onDismiss,
     onPause,
     onResume,
@@ -51,6 +64,10 @@ function ToastCard({
     style
 }: {
     toast: StoredToast;
+    radius?: SupaUIRadius;
+    icons?: Partial<Record<ToastVariant, React.ReactNode>>;
+    classNames?: SlotClassNames<ToastlySlot>;
+    styles?: SlotStyles<ToastlySlot>;
     onDismiss: (id: string) => void;
     onPause: (id: string) => void;
     onResume: (id: string) => void;
@@ -58,7 +75,7 @@ function ToastCard({
     style?: React.CSSProperties;
 }) {
     const variant = toast.variant ?? "info";
-    const styles = VARIANT_STYLES[variant];
+    const variantStyle = VARIANT_STYLES[variant];
 
     return (
         <div
@@ -70,28 +87,44 @@ function ToastCard({
             onMouseLeave={() => onResume(toast.id)}
             onFocusCapture={() => onPause(toast.id)}
             onBlurCapture={() => onResume(toast.id)}
-            style={style}
+            style={{ ...styles?.toast, ...style }}
             className={cx(
                 cn(
-                    "pointer-events-auto flex w-80 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-lg border bg-popover p-3.5 text-sm text-foreground shadow-[var(--sui-shadow-popover)]",
-                    styles.border
+                    "pointer-events-auto flex w-80 max-w-[calc(100vw-2rem)] items-start gap-3 border bg-popover p-3.5 text-sm text-foreground shadow-[var(--sui-shadow-popover)]",
+                    radius ? RADIUS_CLASS_MAP[radius] : "rounded-[var(--sui-radius-lg)]",
+                    variantStyle.border
                 ),
-                className
+                cx(classNames?.toast ?? "", className)
             )}
         >
-            <span aria-hidden="true" className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center", styles.icon)}>
+            <span
+                aria-hidden="true"
+                style={styles?.icon}
+                className={cx(
+                    cn("mt-0.5 flex size-5 shrink-0 items-center justify-center", variantStyle.icon),
+                    classNames?.icon
+                )}
+            >
                 {toast.loading ? (
                     <Spinner size="sm" variant="current" />
                 ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={cn("size-4.5")}>
-                        {ICON_PATHS[variant]}
-                    </svg>
+                    icons?.[variant] ?? (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={cn("size-4.5")}>
+                            {ICON_PATHS[variant]}
+                        </svg>
+                    )
                 )}
             </span>
 
             <div className={cn("min-w-0 flex-1 break-words")}>
-                {toast.title && <p className={cn("mb-0.5 font-semibold leading-5 text-foreground")}>{toast.title}</p>}
-                <div className={cn("leading-5 text-foreground-light")}>{toast.message}</div>
+                {toast.title && (
+                    <p style={styles?.title} className={cx(cn("mb-0.5 font-semibold leading-5 text-foreground"), classNames?.title)}>
+                        {toast.title}
+                    </p>
+                )}
+                <div style={styles?.message} className={cx(cn("leading-5 text-foreground-light"), classNames?.message)}>
+                    {toast.message}
+                </div>
             </div>
 
             {toast.allowDismiss !== false && (
@@ -99,7 +132,11 @@ function ToastCard({
                     type="button"
                     aria-label="Dismiss notification"
                     onClick={() => onDismiss(toast.id)}
-                    className={cn("-mr-1 -mt-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground-muted transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
+                    style={styles?.closeButton}
+                    className={cx(
+                        cn("-mr-1 -mt-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--sui-radius-sm)] text-foreground-muted transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"),
+                        classNames?.closeButton
+                    )}
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className={cn("size-3.5")}>
                         <path d="M18 6 6 18M6 6l12 12" />
@@ -118,10 +155,20 @@ type TimerMeta = {
 
 export default function ToastlyProvider({
     children,
-    position = "bottom-right",
-    duration = 4000,
-    maxVisible = 5
+    position: positionProp,
+    duration: durationProp,
+    maxVisible: maxVisibleProp,
+    radius: radiusProp,
+    icons,
+    classNames,
+    styles
 }: ToastlyProviderProps) {
+    const ctx = useComponentDefaults("toastly");
+    const position = positionProp ?? ctx.defaults.position ?? "bottom-right";
+    const duration = durationProp ?? ctx.defaults.duration ?? 4000;
+    const maxVisible = maxVisibleProp ?? ctx.defaults.maxVisible ?? 5;
+    const radius = radiusProp ?? ctx.defaults.radius;
+
     const [toasts, setToasts] = React.useState<StoredToast[]>([]);
     const [alertState, setAlertState] = React.useState<AlertEvent | null>(null);
     const [confirmState, setConfirmState] = React.useState<ConfirmEvent | null>(null);
@@ -237,15 +284,23 @@ export default function ToastlyProvider({
                 role="region"
                 aria-label="Notifications"
                 aria-live="polite"
-                className={cn(
-                    "pointer-events-none fixed z-[80] flex flex-col gap-2",
-                    POSITION_CLASSES[canonical] ?? POSITION_CLASSES["bottom-right"]
+                style={styles?.region}
+                className={cx(
+                    cn(
+                        "pointer-events-none fixed z-[80] flex flex-col gap-2",
+                        POSITION_CLASSES[canonical] ?? POSITION_CLASSES["bottom-right"]
+                    ),
+                    cx(ctx.className ?? "", classNames?.region)
                 )}
             >
                 {stacked.map((toast) => (
                     <ToastCard
                         key={toast.id}
                         toast={toast}
+                        radius={radius}
+                        icons={icons}
+                        classNames={classNames}
+                        styles={styles}
                         onDismiss={dismiss}
                         onPause={pauseTimer}
                         onResume={resumeTimer}
@@ -262,6 +317,10 @@ export default function ToastlyProvider({
                     <ToastCard
                         key={toast.id}
                         toast={toast}
+                        radius={radius}
+                        icons={icons}
+                        classNames={classNames}
+                        styles={styles}
                         onDismiss={dismiss}
                         onPause={pauseTimer}
                         onResume={resumeTimer}
