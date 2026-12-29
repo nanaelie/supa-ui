@@ -162,6 +162,13 @@ export type SupaUIComponentDefaults = {
         size?: "sm" | "md" | "lg";
         label?: string;
     };
+    auth?: {
+        variant?: "card" | "bordered" | "plain";
+        radius?: SupaUIRadius;
+        showPasswordToggle?: boolean;
+        credentials?: RequestCredentials;
+        responseType?: "json" | "text" | "empty" | "raw";
+    };
 };
 
 export type SupaUITheme = {

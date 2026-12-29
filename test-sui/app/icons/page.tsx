@@ -75,7 +75,8 @@ export default function IconsPage() {
                         segments={[
                             { label: "Playground", href: "/" },
                             { label: "Layouts", href: "/layouts" },
-                            { label: "Icons", active: true, badge: String(ALL_ICON_NAMES.length) }
+                            { label: "Icons", active: true, badge: String(ALL_ICON_NAMES.length) },
+                            { label: "Auth", href: "/auth" }
                         ]}
                         actions={<Badge variant="primary">{VERSION}</Badge>}
                         utilities={

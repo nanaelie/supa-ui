@@ -26,6 +26,21 @@ export { default as PageHeader } from "./shared/page-header";
 export { default as EmptyState } from "./shared/empty-state";
 export { default as LoadingState } from "./shared/loading-state";
 export { default as SupaUIProvider, useSupaUI, useComponentDefaults, SUPA_UI_PRESETS, themeToCssVars } from "./theme/provider";
+export { default as AuthForm } from "./auth/AuthForm";
+export { default as LoginForm } from "./auth/LoginForm";
+export { default as SignupForm } from "./auth/SignupForm";
+export { default as ForgotPasswordForm } from "./auth/ForgotPasswordForm";
+export { default as ResetPasswordForm } from "./auth/ResetPasswordForm";
+export { default as VerifyOtpForm } from "./auth/VerifyOtpForm";
+export {
+    DEFAULT_AUTH_MESSAGES,
+    isSafeRedirectUrl,
+    parseAuthResponse,
+    defaultExtractError,
+    submitAuthRequest,
+    resolveRedirectUrl,
+    executeSafeRedirect
+} from "./auth/utils";
 export { cn, cx } from "./lib/cn";
 
 export type {
@@ -67,3 +82,22 @@ export type { PageHeaderProps, PageHeaderSlot } from "./shared/page-header";
 export type { EmptyStateProps, EmptyStateSlot } from "./shared/empty-state";
 export type { LoadingStateProps, LoadingStateSlot } from "./shared/loading-state";
 export type { ToastVariant, ToastEvent, ToastInput, AlertEvent, ConfirmEvent, ToastlyPosition, ToastlyProviderProps, ToastlySlot } from "./toastly/types";
+export type {
+    AuthResponseType,
+    AuthMethod,
+    AuthFormVariant,
+    AuthFieldErrors,
+    AuthFormValues,
+    AuthError,
+    AuthFieldConfig,
+    AuthMessages,
+    AuthFormSlot,
+    AuthRequestOptions,
+    AuthBaseProps,
+    AuthFormProps,
+    LoginFormProps,
+    SignupFormProps,
+    ForgotPasswordFormProps,
+    ResetPasswordFormProps,
+    VerifyOtpFormProps
+} from "./auth/types";

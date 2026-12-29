@@ -22,6 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             lastModified,
             changeFrequency: "weekly",
             priority: 0.9
+        },
+        {
+            url: `${SITE_URL}/auth`,
+            lastModified,
+            changeFrequency: "weekly",
+            priority: 0.9
         }
     ];
 }

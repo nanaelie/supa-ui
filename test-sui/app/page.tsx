@@ -306,6 +306,7 @@ export default function Home() {
                     </div>
 
                     <div className="flex items-center gap-2">
+                        <Link url="/auth" text="Auth" size="sm" variant="ghost" />
                         <Link url="/icons" text="Icons" size="sm" variant="ghost" />
                         <Link url="/layouts" text="Layouts" size="sm" variant="ghost" />
                         <Badge variant="primary">{VERSION}</Badge>
