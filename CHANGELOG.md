@@ -3,6 +3,19 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et ce projet respecte [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.5.0] - 2026-12-29
+
+### Ajouté
+- Module d'authentification réutilisable et personnalisable : `AuthForm`, `LoginForm`, `SignupForm`, `ForgotPasswordForm`, `ResetPasswordForm` et `VerifyOtpForm`.
+- Gestion complète des requêtes serveur (`endpoint`, `method`, `responseType`: `json | text | empty | raw`, `headers`, `credentials`, `buildPayload`, `extraPayload`, `extractError`, `onSuccess`, `onError`) et validation sécurisée des redirections (`isSafeRedirectUrl`, `executeSafeRedirect`).
+- Nouveau composant `OtpInput` segmenté (cases individuelles, avance/retour automatique, navigation clavier, collage intelligent, `one-time-code`, variantes `default | filled | underline`, `mode`, `mask`, `groupSize`, `separator`, `onComplete`, thème `SupaUIProvider` et `classNames`).
+- Démonstration interactive `/auth` et routes API de démo (`/api/auth/*`) dans `test-sui`.
+
+### Corrigé
+- Préfixage strict `sui:` des classes internes passées via `classNames` dans `AuthForm` (`pr-10`) et `VerifyOtpForm` (`text-center`) pour garantir le rendu sans Tailwind hôte.
+- Rejet des caractères de contrôle ASCII dans `isSafeRedirectUrl` et normalisation de l'URL dans `executeSafeRedirect`.
+- Filtrage des identifiants JavaScript pointés (ex. `window.location.origin`) dans `scripts/generate-css-candidates.mjs`.
+
 ## [0.4.1] - 2026-12-29
 
 ### Ajouté

@@ -1,6 +1,6 @@
 # Supa UI
 
-> Lightweight, strictly scoped React & Next.js UI component library (v0.4.1) with Tailwind CSS v4 `sui:` prefix isolation, full theming (`SupaUIProvider`), `PortalModal`, 145 built-in SVG icons, and integrated Toastly notifications.
+> Lightweight, strictly scoped React & Next.js UI component library (v0.5.0) with Tailwind CSS v4 `sui:` prefix isolation, full theming (`SupaUIProvider`), reusable Auth forms, segmented `OtpInput`, `PortalModal`, 145 built-in SVG icons, and integrated Toastly notifications.
 
 - Package: https://www.npmjs.com/package/supa-ui
 - Source code: https://github.com/nanaelie/supa-ui
@@ -13,6 +13,7 @@
 - [Component Playground](https://supa-ui-three.vercel.app/): Interactive showcase of UI, form, overlay, Toastly, layout components, and live SupaUIProvider theme customizer.
 - [Layouts & PortalModal Preview](https://supa-ui-three.vercel.app/layouts): Full dashboard preview using Header, Sidebar, Layout, PageHeader, and PortalModal (Create report demo with bottom/responsive/center placement).
 - [145 SVG Icons Gallery](https://supa-ui-three.vercel.app/icons): Searchable gallery of all 145 built-in icons with size, stroke-width controls, and click-to-copy JSX.
+- [Auth Forms & OtpInput](https://supa-ui-three.vercel.app/auth): Interactive showcase of `AuthForm`, `LoginForm`, `SignupForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyOtpForm`, and segmented `OtpInput`.
 
 ## Quick Install
 

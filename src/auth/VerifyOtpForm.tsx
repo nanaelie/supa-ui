@@ -61,7 +61,7 @@ export default function VerifyOtpForm<TResponse = unknown>({
                         error={error}
                         value={typeof value === "string" ? value : ""}
                         onChange={(next) => onChange(next)}
-                        classNames={{ label: "text-center" }}
+                        classNames={{ label: cn("text-center") }}
                     />
                 )
             }

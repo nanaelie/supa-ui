@@ -11,6 +11,7 @@ function addToken(raw) {
     if (!token || token.length < 2) return;
     if (SKIP_PATTERN.test(token)) return;
     if (/^\d+(?:\.\d+)?(?:px|rem|em|vh|vw|ms|s|%)$/i.test(token)) return;
+    if (/^[a-z_$][a-z0-9_$]*(?:\.[a-z_$][a-z0-9_$]*)+$/i.test(token)) return;
     if (!CLASS_TOKEN_PATTERN.test(token)) return;
     // Skip plain file paths or identifiers without Tailwind syntax
     if (token.includes("/") && !token.includes(":") && !/^(?:w|h|min-w|max-w|min-h|max-h|size|bg|text|border|ring|fill|stroke|from|via|to|top|left|right|bottom|inset|translate|gap|p|px|py|m|mx|my|basis|outline)-/.test(token) && !/^[a-z-]+\/\d+$/i.test(token)) return;

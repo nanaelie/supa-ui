@@ -4,7 +4,7 @@ import { serializeJsonLd, SITE_NAME, SITE_URL } from "../../lib/seo";
 
 const TITLE = "Authentication Forms";
 const DESCRIPTION =
-    "Reusable LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, VerifyOtpForm, and AuthForm with custom payload, responseType, and safe redirect handling.";
+    "Reusable LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, VerifyOtpForm, AuthForm, and segmented OtpInput with custom payload, responseType, and safe redirect handling.";
 
 export const metadata: Metadata = {
     title: TITLE,

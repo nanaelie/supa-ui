@@ -154,7 +154,8 @@ const confirmed = await toastly.confirm({ title: "Supprimer cet élément ?", da
 
 ### Composants disponibles
 
-- **UI** : `Button`, `Badge`, `Avatar`, `Spinner`, `Icon`, `Card`, `Link`, `Input`, `Select`, `Textarea`, `Checkbox`, `Tabs`, `Dropdown`, `Modal`, `PortalModal`
+- **UI** : `Button`, `Badge`, `Avatar`, `Spinner`, `Icon`, `Card`, `Link`, `Input`, `OtpInput`, `Select`, `Textarea`, `Checkbox`, `Tabs`, `Dropdown`, `Modal`, `PortalModal`
+- **Auth** : `AuthForm`, `LoginForm`, `SignupForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyOtpForm`
 - **Layout** : `Header`, `Navbar`, `Sidebar`, `Footer`, `Container`, `Layout`
 - **Shared** : `PageHeader`, `EmptyState`, `LoadingState`
 - **Thème & Notifications** : `SupaUIProvider`, `SUPA_UI_PRESETS`, `ToastlyProvider`, `toastly`

@@ -3,7 +3,7 @@ import { Avatar, Badge, Card, CardContent, CardDescription, CardHeader, CardTitl
 import { serializeJsonLd, SITE_NAME, SITE_URL } from "../../lib/seo";
 import CreateReportButton from "./create-report-button";
 
-const VERSION = "v0.4.1";
+const VERSION = "v0.5.0";
 const LAYOUTS_TITLE = "Layouts & PortalModal";
 const LAYOUTS_DESCRIPTION =
     "Preview full-page dashboard layouts built with Supa UI Header, Sidebar, Layout, PageHeader, and bottom-docked PortalModal.";

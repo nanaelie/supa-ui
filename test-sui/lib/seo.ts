@@ -1,6 +1,6 @@
 export const SITE_NAME = "Supa UI";
 export const PACKAGE_NAME = "supa-ui";
-export const PACKAGE_VERSION = "0.4.1";
+export const PACKAGE_VERSION = "0.5.0";
 
 export const SITE_URL = (
     process.env.APP_URL ||

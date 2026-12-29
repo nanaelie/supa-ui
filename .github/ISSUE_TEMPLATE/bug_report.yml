@@ -37,7 +37,7 @@ body:
     attributes:
       label: Environnement
       description: Versions de supa-ui, React, Next.js / Vite, Tailwind CSS et navigateur.
-      placeholder: supa-ui 0.4.1 / React 19 / Next.js 16 / Tailwind v4
+      placeholder: supa-ui 0.5.0 / React 19 / Next.js 16 / Tailwind v4
     validations:
       required: true
   - type: textarea

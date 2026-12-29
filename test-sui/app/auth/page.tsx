@@ -29,7 +29,7 @@ import {
     type AuthResponseType
 } from "supa-ui";
 
-const VERSION = "v0.4.1";
+const VERSION = "v0.5.0";
 
 type DemoResponse = {
     ok?: boolean;

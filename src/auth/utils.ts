@@ -26,7 +26,7 @@ export const DEFAULT_AUTH_MESSAGES: AuthMessages = {
  */
 export function isSafeRedirectUrl(url: string, allowExternal = false): boolean {
     const trimmed = url.trim();
-    if (!trimmed) return false;
+    if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) return false;
 
     // Relative same-origin path: must start with "/" and not "//" or "/\"
     if (trimmed.startsWith("/")) {
@@ -196,15 +196,16 @@ export function executeSafeRedirect<T>(
     data: T,
     options: { allowExternal?: boolean; onRedirect?: (url: string, data: T) => void }
 ): boolean {
-    if (!isSafeRedirectUrl(url, options.allowExternal)) {
+    const trimmed = url.trim();
+    if (!isSafeRedirectUrl(trimmed, options.allowExternal)) {
         return false;
     }
     if (options.onRedirect) {
-        options.onRedirect(url, data);
+        options.onRedirect(trimmed, data);
         return true;
     }
     if (typeof window !== "undefined") {
-        window.location.assign(url);
+        window.location.assign(trimmed);
         return true;
     }
     return false;

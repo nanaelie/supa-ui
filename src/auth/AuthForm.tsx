@@ -156,7 +156,6 @@ export default function AuthForm<TResponse = unknown>({
         const defaultPayload: Record<string, unknown> = { ...values, ...(extraPayload ?? {}) };
         const payload = buildPayload ? buildPayload(values) : defaultPayload;
 
-        // If buildPayload returns a plain object and extraPayload was supplied, merge extraPayload safely unless buildPayload replaced it intentionally.
         setSubmitting(true);
         abortRef.current?.abort();
         const controller = new AbortController();
@@ -396,7 +395,7 @@ export default function AuthForm<TResponse = unknown>({
                                     radius={radius}
                                     value={typeof values[field.name] === "string" ? (values[field.name] as string) : ""}
                                     onChange={(event) => setValue(field.name, event.target.value)}
-                                    classNames={isPassword && showPasswordToggle ? { input: "pr-10" } : undefined}
+                                    classNames={isPassword && showPasswordToggle ? { input: cn("pr-10") } : undefined}
                                     rightElement={
                                         isPassword && showPasswordToggle ? (
                                             <button

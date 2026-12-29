@@ -1,6 +1,6 @@
 # Supa UI — Full Documentation for LLMs & Answer Engines
 
-Version: 0.4.1  
+Version: 0.5.0  
 License: MIT  
 Author: Nana Elie  
 npm: https://www.npmjs.com/package/supa-ui  
@@ -35,7 +35,8 @@ import "supa-ui/styles.css";
 
 ## Exported Components & APIs
 
-- **UI**: `Button`, `Badge`, `Avatar`, `Spinner`, `Icon` (`icons`, `IconProps`, `IconName` — 145 SVG icons), `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `Link`, `Input`, `Select`, `Textarea`, `Checkbox`, `Tabs`, `Dropdown`, `Modal`, `PortalModal`
+- **UI**: `Button`, `Badge`, `Avatar`, `Spinner`, `Icon` (`icons`, `IconProps`, `IconName` — 145 SVG icons), `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `Link`, `Input`, `OtpInput`, `Select`, `Textarea`, `Checkbox`, `Tabs`, `Dropdown`, `Modal`, `PortalModal`
+- **Auth**: `AuthForm`, `LoginForm`, `SignupForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyOtpForm`, `isSafeRedirectUrl`, `executeSafeRedirect`, `submitAuthRequest`, `parseAuthResponse`, `defaultExtractError`
 - **Layout**: `Header`, `Navbar`, `Sidebar`, `Footer`, `Container`, `Layout`
 - **Shared**: `PageHeader`, `EmptyState`, `LoadingState`
 - **Theming**: `SupaUIProvider`, `useSupaUI`, `useComponentDefaults`, `SUPA_UI_PRESETS`, `themeToCssVars`

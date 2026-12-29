@@ -16,7 +16,7 @@ import {
     type IconName
 } from "supa-ui";
 
-const VERSION = "v0.4.1";
+const VERSION = "v0.5.0";
 const ALL_ICON_NAMES = Object.keys(icons) as IconName[];
 const SIZE_OPTIONS = [16, 20, 24, 32] as const;
 const STROKE_OPTIONS = [1.25, 1.5, 2, 2.5] as const;
