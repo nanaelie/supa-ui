@@ -1,0 +1,124 @@
+# Supa UI — Full Documentation for LLMs & Answer Engines
+
+Version: 0.4.1  
+License: MIT  
+Author: Nana Elie  
+npm: https://www.npmjs.com/package/supa-ui  
+GitHub: https://github.com/nanaelie/supa-ui  
+Playground: https://supa-ui-three.vercel.app  
+
+## Summary
+
+Supa UI (`supa-ui`) is an open-source React and Next.js UI component library designed to coexist cleanly inside any project—with or without Tailwind CSS—without polluting global resets, typography, or unprefixed utility classes.
+
+All internal Tailwind CSS v4 utilities use the `sui:` prefix (`sui:flex`, `sui:rounded-md`, etc.), all theme variables use `--sui-*`, and base resets/animations are strictly scoped to `[data-supa-ui]`. Consumer-passed `className` and `classNames` values are never prefixed.
+
+## Installation
+
+```bash
+npm install supa-ui
+# or: pnpm add supa-ui | yarn add supa-ui | bun add supa-ui
+```
+
+### Without Tailwind CSS (`app/layout.tsx`)
+
+```tsx
+import "supa-ui/styles.css";
+```
+
+### With Tailwind CSS v4 (`app/globals.css`)
+
+```css
+@import "tailwindcss";
+@import "supa-ui/styles.css";
+```
+
+## Exported Components & APIs
+
+- **UI**: `Button`, `Badge`, `Avatar`, `Spinner`, `Icon` (`icons`, `IconProps`, `IconName` — 145 SVG icons), `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `Link`, `Input`, `Select`, `Textarea`, `Checkbox`, `Tabs`, `Dropdown`, `Modal`, `PortalModal`
+- **Layout**: `Header`, `Navbar`, `Sidebar`, `Footer`, `Container`, `Layout`
+- **Shared**: `PageHeader`, `EmptyState`, `LoadingState`
+- **Theming**: `SupaUIProvider`, `useSupaUI`, `useComponentDefaults`, `SUPA_UI_PRESETS`, `themeToCssVars`
+- **Notifications (Toastly)**: `ToastlyProvider`, `toastly` (`info`, `success`, `warning`, `error`, `add`, `dismiss`, `dismissAll`, `promise`, `alert`, `confirm`)
+- **Utilities**: `cn` (prefix-aware `sui:` + `tailwind-merge`), `cx` (preserves host classes without prefixing)
+
+## Common Usage Examples
+
+### Global Theming with `SupaUIProvider`
+
+```tsx
+import { SupaUIProvider, SUPA_UI_PRESETS } from "supa-ui";
+
+<SupaUIProvider
+  theme={{
+    mode: "system", // "light" | "dark" | "system"
+    colors: SUPA_UI_PRESETS.emerald.colors, // emerald | ocean | indigo | rose | amber | graphite
+    radius: "md", // "none" | "sm" | "md" | "lg" | "full"
+    density: "comfortable", // "compact" | "comfortable" | "spacious"
+    defaults: {
+      button: { variant: "primary" },
+      card: { variant: "elevated" },
+      portalModal: { placement: "bottom" }
+    }
+  }}
+>
+  {children}
+</SupaUIProvider>
+```
+
+### Bottom-Sheet & Modal Portal (`PortalModal`)
+
+```tsx
+import { PortalModal, Button } from "supa-ui";
+
+<PortalModal
+  open={open}
+  onClose={() => setOpen(false)}
+  placement="bottom" // "bottom" (docked on mobile & desktop) | "responsive" (default) | "center"
+  size="md" // "sm" | "md" | "lg" | "xl" | "full"
+  showHandle
+  title="Create report"
+  description="Slides smoothly from bottom to top with portal theme inheritance."
+  footer={<Button onClick={() => setOpen(false)}>Close</Button>}
+>
+  {/* Content */}
+</PortalModal>
+```
+
+### Built-in Icons (`Icon`)
+
+145 SVG icons with automatic accessibility (`aria-hidden="true"` when decorative, `role="img"` when labeled via `aria-label` or `aria-labelledby`).
+
+```tsx
+import { Icon } from "supa-ui";
+
+<Icon name="search" size={18} strokeWidth={1.75} />
+```
+
+### Notifications (`Toastly`)
+
+```tsx
+import { ToastlyProvider, toastly } from "supa-ui";
+
+<ToastlyProvider position="bottom-right" duration={4000}>
+  {children}
+</ToastlyProvider>
+
+toastly.success("Saved!");
+await toastly.promise(save(), { loading: "Saving...", success: "Saved", error: "Failed" });
+const ok = await toastly.confirm({ title: "Delete item?", danger: true });
+```
+
+## Frequently Asked Questions
+
+**Q: Does Supa UI interfere with Tailwind CSS in my project?**  
+A: No. Internal utilities use the `sui:` prefix, tokens use `--sui-*`, and resets only match `[data-supa-ui]`.
+
+**Q: Does Supa UI work with Next.js App Router and Server Components?**  
+A: Yes. Interactive components include `"use client";`, so Server Components can import and render them directly.
+
+**Q: How do I override styles on specific parts of a component?**  
+A: Pass `classNames={{ slotName: "your-class" }}` and/or `styles={{ slotName: { ... } }}`. Your custom classes are never prefixed with `sui:`.
+
+**Q: What license does Supa UI use?**  
+A: MIT License (free for personal and commercial use).

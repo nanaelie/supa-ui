@@ -10,6 +10,7 @@ function addToken(raw) {
     const token = raw.replace(/^[,;]+|[,;]+$/g, "");
     if (!token || token.length < 2) return;
     if (SKIP_PATTERN.test(token)) return;
+    if (/^\d+(?:\.\d+)?(?:px|rem|em|vh|vw|ms|s|%)$/i.test(token)) return;
     if (!CLASS_TOKEN_PATTERN.test(token)) return;
     // Skip plain file paths or identifiers without Tailwind syntax
     if (token.includes("/") && !token.includes(":") && !/^(?:w|h|min-w|max-w|min-h|max-h|size|bg|text|border|ring|fill|stroke|from|via|to|top|left|right|bottom|inset|translate|gap|p|px|py|m|mx|my|basis|outline)-/.test(token) && !/^[a-z-]+\/\d+$/i.test(token)) return;
@@ -29,9 +30,11 @@ async function scan(directory) {
         if (!/\.(tsx?|jsx?)$/.test(entry.name) || entry.name.endsWith(".d.ts") || entry.name === "icons.ts") continue;
 
         const source = await readFile(path, "utf8");
-        // Strip import/export module specifiers so paths are never treated as CSS candidates
-        const withoutImports = source.replace(/^\s*(?:import|export)\s+.*?\s+from\s+["'][^"']+["'];?/gm, "");
-        const strings = withoutImports.match(/(["'`])(?:\\.|(?!\1)[\s\S])*?\1/g) ?? [];
+        // Strip import/export module specifiers and inline SVG path data so they are never treated as CSS candidates
+        const cleaned = source
+            .replace(/^\s*(?:import|export)\s+.*?\s+from\s+["'][^"']+["'];?/gm, "")
+            .replace(/\bd=["'][^"']*["']/g, "");
+        const strings = cleaned.match(/(["'`])(?:\\.|(?!\1)[\s\S])*?\1/g) ?? [];
 
         for (const value of strings) {
             const content = value.slice(1, -1).replace(/\$\{[^}]*\}/g, " ").replace(/\\[\\'"`]/g, " ");

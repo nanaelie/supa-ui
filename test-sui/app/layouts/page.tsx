@@ -1,7 +1,31 @@
+import type { Metadata } from "next";
 import { Avatar, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Header, Layout, PageHeader, Sidebar } from "supa-ui";
+import { serializeJsonLd, SITE_NAME, SITE_URL } from "../../lib/seo";
 import CreateReportButton from "./create-report-button";
 
-const VERSION = "v0.4.0";
+const VERSION = "v0.4.1";
+const LAYOUTS_TITLE = "Layouts & PortalModal";
+const LAYOUTS_DESCRIPTION =
+    "Preview full-page dashboard layouts built with Supa UI Header, Sidebar, Layout, PageHeader, and bottom-docked PortalModal.";
+
+export const metadata: Metadata = {
+    title: LAYOUTS_TITLE,
+    description: LAYOUTS_DESCRIPTION,
+    alternates: {
+        canonical: "/layouts"
+    },
+    openGraph: {
+        title: `${LAYOUTS_TITLE} – ${SITE_NAME}`,
+        description: LAYOUTS_DESCRIPTION,
+        url: `${SITE_URL}/layouts`,
+        type: "website"
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: `${LAYOUTS_TITLE} – ${SITE_NAME}`,
+        description: LAYOUTS_DESCRIPTION
+    }
+};
 
 function Icon({ name }: { name: "grid" | "users" | "settings" | "chart" | "help" }) {
     const paths = {
@@ -43,7 +67,21 @@ const groups = [
 ];
 
 export default function LayoutsPage() {
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+            { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+            { "@type": "ListItem", position: 2, name: "Layouts", item: `${SITE_URL}/layouts` }
+        ]
+    };
+
     return (
+        <>
+        <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
         <Layout
             header={
                 <Header
@@ -173,5 +211,6 @@ export default function LayoutsPage() {
                 </Card>
             </div>
         </Layout>
+        </>
     );
 }

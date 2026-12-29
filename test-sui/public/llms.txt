@@ -1,0 +1,33 @@
+# Supa UI
+
+> Lightweight, strictly scoped React & Next.js UI component library (v0.4.1) with Tailwind CSS v4 `sui:` prefix isolation, full theming (`SupaUIProvider`), `PortalModal`, 145 built-in SVG icons, and integrated Toastly notifications.
+
+- Package: https://www.npmjs.com/package/supa-ui
+- Source code: https://github.com/nanaelie/supa-ui
+- Live playground: https://supa-ui-three.vercel.app
+- Full LLM reference: https://supa-ui-three.vercel.app/llms-full.txt
+- License: MIT
+
+## Key Pages
+
+- [Component Playground](https://supa-ui-three.vercel.app/): Interactive showcase of UI, form, overlay, Toastly, layout components, and live SupaUIProvider theme customizer.
+- [Layouts & PortalModal Preview](https://supa-ui-three.vercel.app/layouts): Full dashboard preview using Header, Sidebar, Layout, PageHeader, and PortalModal (Create report demo with bottom/responsive/center placement).
+- [145 SVG Icons Gallery](https://supa-ui-three.vercel.app/icons): Searchable gallery of all 145 built-in icons with size, stroke-width controls, and click-to-copy JSX.
+
+## Quick Install
+
+```bash
+npm install supa-ui
+```
+
+Import once in your app entry point:
+
+```tsx
+import "supa-ui/styles.css";
+```
+
+## Why Supa UI
+
+- **Zero CSS collisions**: Internal utilities use Tailwind CSS v4's `sui:` prefix, tokens use `--sui-*`, and resets are scoped to `[data-supa-ui]`.
+- **Fully personalisable**: Configure mode (`light` / `dark` / `system`), presets (`emerald`, `ocean`, `indigo`, `rose`, `amber`, `graphite`), colors, radius, density, global component defaults, and per-slot `classNames`/`styles`.
+- **Accessible & SSR-safe**: TypeScript strict types, React 18/19, Next.js App Router compatible, keyboard focus traps, and `prefers-reduced-motion` support.

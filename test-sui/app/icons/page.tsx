@@ -16,7 +16,7 @@ import {
     type IconName
 } from "supa-ui";
 
-const VERSION = "v0.4.0";
+const VERSION = "v0.4.1";
 const ALL_ICON_NAMES = Object.keys(icons) as IconName[];
 const SIZE_OPTIONS = [16, 20, 24, 32] as const;
 const STROKE_OPTIONS = [1.25, 1.5, 2, 2.5] as const;
@@ -29,8 +29,11 @@ export default function IconsPage() {
     const [copied, setCopied] = useState<IconName | null>(null);
 
     useEffect(() => {
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        setDark(document.documentElement.classList.contains("dark") || prefersDark);
+        const frame = window.requestAnimationFrame(() => {
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            setDark(document.documentElement.classList.contains("dark") || prefersDark);
+        });
+        return () => window.cancelAnimationFrame(frame);
     }, []);
 
     useEffect(() => {

@@ -3,6 +3,17 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et ce projet respecte [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.4.1] - 2026-12-29
+
+### Ajouté
+- Configuration SEO, AEO et GEO complète sur `test-sui` (`robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.tsx`, `llms.txt`, `llms-full.txt`, Schema.org JSON-LD `WebSite`, `SoftwareApplication`, `FAQPage`, `CollectionPage`, `BreadcrumbList`).
+- Vérification automatique d'isolation Tailwind CSS dans `.github/workflows/publish.yml` avant publication npm.
+
+### Corrigé
+- Remplacement de `npm ci` par `npm install --no-audit --no-fund` dans `.github/workflows/publish.yml` (absence de `package-lock.json` à la racine).
+- Correction de l'erreur ESLint `react-hooks/set-state-in-effect` dans `test-sui/app/icons/page.tsx`.
+- Filtrage des attributs SVG `d="..."` et des valeurs CSS brutes (`px`, `rem`, etc.) dans `scripts/generate-css-candidates.mjs`.
+
 ## [0.4.0] - 2026-12-29
 
 ### Ajouté
