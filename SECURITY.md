@@ -4,8 +4,8 @@
 
 | Version | Prise en charge |
 | --- | --- |
-| `0.3.x` | ✅ Oui |
-| `< 0.3.0` | ❌ Non |
+| `0.4.x` | ✅ Oui |
+| `< 0.4.0` | ❌ Non |
 
 ## Signaler une vulnérabilité
 

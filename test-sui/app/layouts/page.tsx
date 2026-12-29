@@ -1,7 +1,7 @@
 import { Avatar, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Header, Layout, PageHeader, Sidebar } from "supa-ui";
 import CreateReportButton from "./create-report-button";
 
-const VERSION = "v0.3.13";
+const VERSION = "v0.4.0";
 
 function Icon({ name }: { name: "grid" | "users" | "settings" | "chart" | "help" }) {
     const paths = {

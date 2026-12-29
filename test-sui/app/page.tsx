@@ -52,7 +52,7 @@ const pages = [
     { id: "layout", label: "Layout & Shared", description: "Header, navbar, sidebar, footer, layout et composants partagés." }
 ] as const;
 
-const VERSION = "v0.3.13";
+const VERSION = "v0.4.0";
 
 const toastPositions = [
     "top-left", "top-center", "top-right",
