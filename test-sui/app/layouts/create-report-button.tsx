@@ -5,6 +5,7 @@ import { Badge, Button, Checkbox, Input, PortalModal, Select, Textarea } from "s
 
 export default function CreateReportButton() {
     const [open, setOpen] = useState(false);
+    const [placement, setPlacement] = useState<"bottom" | "responsive" | "center">("bottom");
     const [title, setTitle] = useState("Monthly workspace summary");
     const [period, setPeriod] = useState("30d");
     const [format, setFormat] = useState("pdf");
@@ -38,8 +39,9 @@ export default function CreateReportButton() {
                 open={open}
                 onClose={() => setOpen(false)}
                 size="md"
+                placement={placement}
                 title="Create report"
-                description="Generate a shareable workspace report. Opens from the bottom using PortalModal."
+                description="Generate a shareable workspace report. Switch placement below to test bottom-docking on desktop."
                 footer={
                     <>
                         <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
@@ -52,6 +54,22 @@ export default function CreateReportButton() {
                 }
             >
                 <div className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
+                        <span className="text-xs font-medium text-foreground-muted">Placement</span>
+                        <div className="flex gap-1">
+                            {(["bottom", "responsive", "center"] as const).map((option) => (
+                                <Button
+                                    key={option}
+                                    size="tiny"
+                                    variant={placement === option ? "primary" : "ghost"}
+                                    aria-pressed={placement === option}
+                                    onClick={() => setPlacement(option)}
+                                >
+                                    {option}
+                                </Button>
+                            ))}
+                        </div>
+                    </div>
                     <Input
                         label="Report title"
                         placeholder="e.g. Q4 performance overview"

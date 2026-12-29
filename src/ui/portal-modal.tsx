@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn, cx } from "../lib/cn";
-import { themeToCssVars, useComponentDefaults, useSupaUI } from "../theme/provider";
+import { RADIUS_CLASS_MAP, themeToCssVars, useComponentDefaults, useSupaUI } from "../theme/provider";
 import type { SlotClassNames, SlotStyles, SupaUIRadius } from "../theme/types";
 
 export type PortalModalSlot =
@@ -24,6 +24,7 @@ export type PortalModalProps = {
     description?: string;
     footer?: React.ReactNode;
     size?: "sm" | "md" | "lg" | "xl" | "full";
+    placement?: "bottom" | "center" | "responsive";
     radius?: SupaUIRadius;
     showCloseButton?: boolean;
     showHandle?: boolean;
@@ -55,6 +56,20 @@ const TOP_RADIUS_MAP: Record<SupaUIRadius, string> = {
     full: "rounded-t-[24px]"
 };
 
+const SM_RADIUS_MAP: Record<SupaUIRadius, string> = {
+    none: "sm:rounded-none",
+    sm: "sm:rounded-sm",
+    md: "sm:rounded-md",
+    lg: "sm:rounded-lg",
+    full: "sm:rounded-[24px]"
+};
+
+const OVERLAY_PLACEMENT_MAP: Record<NonNullable<PortalModalProps["placement"]>, string> = {
+    bottom: "items-end justify-center p-0",
+    center: "items-center justify-center p-4",
+    responsive: "items-end justify-center p-0 sm:items-center sm:p-4"
+};
+
 const FOCUSABLE_SELECTOR = [
     "a[href]",
     "button:not([disabled])",
@@ -71,6 +86,7 @@ export default function PortalModal({
     description,
     footer,
     size: sizeProp,
+    placement: placementProp,
     radius: radiusProp,
     showCloseButton: showCloseProp,
     showHandle: showHandleProp,
@@ -88,6 +104,7 @@ export default function PortalModal({
     const supa = useSupaUI();
     const ctx = useComponentDefaults("portalModal");
     const size = sizeProp ?? ctx.defaults.size ?? "lg";
+    const placement = placementProp ?? ctx.defaults.placement ?? "responsive";
     const radius = radiusProp ?? ctx.defaults.radius;
     const showCloseButton = showCloseProp ?? ctx.defaults.showCloseButton ?? true;
     const showHandle = showHandleProp ?? ctx.defaults.showHandle ?? true;
@@ -222,7 +239,8 @@ export default function PortalModal({
             }}
             className={cx(
                 cn(
-                    "fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs transition-opacity ease-out",
+                    "fixed inset-0 z-50 flex bg-black/55 backdrop-blur-xs transition-opacity ease-out",
+                    OVERLAY_PLACEMENT_MAP[placement],
                     visible ? "opacity-100" : "pointer-events-none opacity-0"
                 ),
                 cx(classNames?.overlay ?? "", overlayClassName)
@@ -240,6 +258,7 @@ export default function PortalModal({
                 tabIndex={-1}
                 data-supa-ui="portal-modal-panel"
                 data-sui-motion="transition"
+                data-placement={placement}
                 data-state={visible ? "open" : "closed"}
                 style={{
                     transitionDuration: `${transitionDuration}ms`,
@@ -248,18 +267,40 @@ export default function PortalModal({
                 }}
                 className={cx(
                     cn(
-                        "flex max-h-[88vh] w-full flex-col overflow-hidden border-x border-t border-border bg-popover text-foreground shadow-[var(--sui-shadow-modal)] outline-none transition-transform ease-out will-change-transform",
-                        radius ? TOP_RADIUS_MAP[radius] : "rounded-t-[var(--sui-radius-xl)]",
+                        "flex max-h-[88vh] w-full flex-col overflow-hidden border-border bg-popover text-foreground shadow-[var(--sui-shadow-modal)] outline-none transition-[transform,scale,opacity] ease-out will-change-transform",
+                        placement === "bottom" && "border-x border-t",
+                        placement === "center" && "max-h-[90vh] border",
+                        placement === "responsive" && "border-x border-t sm:max-h-[90vh] sm:border",
+                        placement === "bottom" &&
+                            (radius ? TOP_RADIUS_MAP[radius] : "rounded-t-[var(--sui-radius-xl)]"),
+                        placement === "center" &&
+                            (radius ? RADIUS_CLASS_MAP[radius] : "rounded-[var(--sui-radius-xl)]"),
+                        placement === "responsive" &&
+                            (radius
+                                ? `${TOP_RADIUS_MAP[radius]} ${SM_RADIUS_MAP[radius]}`
+                                : "rounded-t-[var(--sui-radius-xl)] sm:rounded-[var(--sui-radius-xl)]"),
                         SIZES[size],
-                        visible ? "translate-y-0" : "translate-y-full"
+                        placement === "bottom" &&
+                            (visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-100"),
+                        placement === "center" &&
+                            (visible
+                                ? "translate-y-0 scale-100 opacity-100"
+                                : "translate-y-8 scale-[0.98] opacity-0"),
+                        placement === "responsive" &&
+                            (visible
+                                ? "translate-y-0 opacity-100 sm:scale-100"
+                                : "translate-y-full opacity-100 sm:translate-y-8 sm:scale-[0.98] sm:opacity-0")
                     ),
                     cx(ctx.className ?? "", cx(classNames?.panel ?? "", className))
                 )}
             >
-                {showHandle && (
+                {showHandle && placement !== "center" && (
                     <div
                         aria-hidden="true"
-                        className={cn("flex shrink-0 justify-center pb-1 pt-2.5")}
+                        className={cn(
+                            "flex shrink-0 justify-center pb-1 pt-2.5",
+                            placement === "responsive" && "sm:hidden"
+                        )}
                     >
                         <span
                             style={styles?.handle}
@@ -277,7 +318,11 @@ export default function PortalModal({
                         className={cx(
                             cn(
                                 "flex items-start justify-between gap-4 px-5 pb-4",
-                                showHandle ? "pt-2" : "pt-4",
+                                !showHandle || placement === "center"
+                                    ? "pt-4"
+                                    : placement === "responsive"
+                                      ? "pt-2 sm:pt-4"
+                                      : "pt-2",
                                 (title || description) && "border-b border-border"
                             ),
                             classNames?.header

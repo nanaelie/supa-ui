@@ -98,6 +98,7 @@ export type SupaUIComponentDefaults = {
     };
     portalModal?: {
         size?: "sm" | "md" | "lg" | "xl" | "full";
+        placement?: "bottom" | "center" | "responsive";
         radius?: SupaUIRadius;
         showCloseButton?: boolean;
         showHandle?: boolean;
