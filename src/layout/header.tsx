@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cn } from "../lib/cn";
+import { cn, cx } from "../lib/cn";
 
-type HeaderSegment = {
+export type HeaderSegment = {
     label: string;
     href?: string;
     icon?: React.ReactNode;
@@ -10,9 +10,10 @@ type HeaderSegment = {
     menu?: React.ReactNode;
 };
 
-type HeaderProps = {
+export type HeaderProps = {
     logo?: React.ReactNode;
     brandHref?: string;
+    brandLabel?: string;
     segments?: HeaderSegment[];
     actions?: React.ReactNode;
     utilities?: React.ReactNode;
@@ -22,59 +23,88 @@ type HeaderProps = {
 export default function Header({
     logo,
     brandHref = "/",
+    brandLabel = "Home",
     segments = [],
     actions,
     utilities,
     mobile = true,
-    className = "",
+    className,
     ...props
 }: HeaderProps) {
     return (
         <header
-            className={`${cn("bg-background")} ${className}`}
+            className={cx(
+                cn(
+                    "flex min-h-14 w-full items-center justify-between border-b border-border bg-background px-4 py-2.5 text-foreground sm:px-6"
+                ),
+                className
+            )}
             {...props}
             data-supa-ui="header"
-            data-sui-component="header"
         >
             <div className={cn("flex min-w-0 w-full items-center justify-between gap-4")}>
-                <div className={cn("flex min-w-0 items-center gap-4")}>
-                    <a
-                        href={brandHref}
-                        className={cn("flex shrink-0 items-center justify-center")}
-                        aria-label="Home"
-                    >
-                        {logo}
-                    </a>
+                <div className={cn("flex min-w-0 items-center gap-3 sm:gap-4")}>
+                    {logo && (
+                        <a
+                            href={brandHref}
+                            className={cn(
+                                "flex shrink-0 items-center justify-center rounded-md text-foreground outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring"
+                            )}
+                            aria-label={brandLabel}
+                        >
+                            {logo}
+                        </a>
+                    )}
 
                     {segments.length > 0 && (
                         <nav
                             aria-label="Breadcrumb"
-                            className={cn("flex min-w-0 items-center gap-2")}
+                            className={cn(
+                                "min-w-0 items-center gap-2",
+                                mobile ? "flex" : "hidden sm:flex"
+                            )}
                         >
                             {segments.map((segment, index) => (
                                 <React.Fragment key={`${segment.label}-${index}`}>
-                                    <span
-                                        aria-hidden="true"
-                                        className={cn("h-4 w-px shrink-0 rotate-27 bg-border-strong")}
-                                    />
+                                    {(logo || index > 0) && (
+                                        <svg
+                                            viewBox="0 0 12 20"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.5"
+                                            strokeLinecap="round"
+                                            aria-hidden="true"
+                                            className={cn("h-4 w-2.5 shrink-0 text-border-strong")}
+                                        >
+                                            <path d="M9 2 3 18" />
+                                        </svg>
+                                    )}
 
-                                    <div className={cn("flex shrink-0 items-center gap-1")}>
+                                    <div className={cn("flex min-w-0 shrink-0 items-center gap-1.5")}>
                                         {segment.href ? (
                                             <a
                                                 href={segment.href}
                                                 aria-current={segment.active ? "page" : undefined}
-                                                className={cn(`flex min-w-0 items-center gap-2 text-sm transition-colors hover:text-foreground ${segment.active ? "text-foreground" : "text-foreground-muted"}`)}
+                                                className={cn(
+                                                    "flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-sm text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
+                                                    segment.active
+                                                        ? "font-medium text-foreground"
+                                                        : "text-foreground-muted"
+                                                )}
                                             >
                                                 {segment.icon}
-
                                                 <span className={cn("max-w-32 truncate lg:max-w-64")}>
                                                     {segment.label}
                                                 </span>
                                             </a>
                                         ) : (
-                                            <span className={cn("flex min-w-0 items-center gap-2 text-sm text-foreground")}>
+                                            <span
+                                                aria-current={segment.active ? "page" : undefined}
+                                                className={cn(
+                                                    "flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+                                                )}
+                                            >
                                                 {segment.icon}
-
                                                 <span className={cn("max-w-32 truncate lg:max-w-64")}>
                                                     {segment.label}
                                                 </span>
@@ -82,7 +112,11 @@ export default function Header({
                                         )}
 
                                         {segment.badge && (
-                                            <span className={cn("inline-flex shrink-0 items-center rounded-full border border-border bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-foreground-muted")}>
+                                            <span
+                                                className={cn(
+                                                    "inline-flex shrink-0 items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium leading-none text-foreground-muted"
+                                                )}
+                                            >
                                                 {segment.badge}
                                             </span>
                                         )}
@@ -95,7 +129,7 @@ export default function Header({
                     )}
 
                     {actions && (
-                        <div className={cn("flex shrink-0 items-center gap-2")}>
+                        <div className={cn("hidden shrink-0 items-center gap-2 sm:flex")}>
                             {actions}
                         </div>
                     )}

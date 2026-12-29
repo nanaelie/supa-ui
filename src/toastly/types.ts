@@ -12,6 +12,7 @@ export type ToastlyPosition =
 
 export type ToastEvent = {
     id?: string;
+    title?: string;
     message: React.ReactNode;
     variant?: ToastVariant;
     allowDismiss?: boolean;

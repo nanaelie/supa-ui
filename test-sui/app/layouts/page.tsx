@@ -1,6 +1,6 @@
 import { Avatar, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Header, Layout, PageHeader, Sidebar } from "supa-ui";
 
-const VERSION = "v0.3.12";
+const VERSION = "v0.3.13";
 
 function Icon({ name }: { name: "grid" | "users" | "settings" | "chart" | "help" }) {
     const paths = {
@@ -24,15 +24,21 @@ function Icon({ name }: { name: "grid" | "users" | "settings" | "chart" | "help"
 }
 
 const groups = [
-    [
-        { url: "/layouts", text: "Overview", icon: <Icon name="grid" /> },
-        { url: "#", text: "Analytics", icon: <Icon name="chart" /> },
-        { url: "#", text: "Team", icon: <Icon name="users" /> }
-    ],
-    [
-        { url: "#", text: "Settings", icon: <Icon name="settings" /> },
-        { url: "#", text: "Help", icon: <Icon name="help" /> }
-    ]
+    {
+        title: "Workspace",
+        items: [
+            { url: "/layouts", text: "Overview", icon: <Icon name="grid" /> },
+            { url: "#", text: "Analytics", icon: <Icon name="chart" /> },
+            { url: "#", text: "Team", icon: <Icon name="users" /> }
+        ]
+    },
+    {
+        title: "System",
+        items: [
+            { url: "#", text: "Settings", icon: <Icon name="settings" /> },
+            { url: "#", text: "Help", icon: <Icon name="help" /> }
+        ]
+    }
 ];
 
 export default function LayoutsPage() {

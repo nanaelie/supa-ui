@@ -1,19 +1,43 @@
-import { cn } from "../lib/cn";
+import { cn, cx } from "../lib/cn";
 
-export type SpinnerProps = { size?: "sm" | "md" | "lg"; className?: string };
+export type SpinnerProps = {
+    size?: "sm" | "md" | "lg";
+    variant?: "default" | "primary" | "current";
+    label?: string;
+    className?: string;
+};
 
-export default function Spinner({ size = "md", className = "" }: SpinnerProps) {
-    const sizes = { sm: "size-3.5", md: "size-5", lg: "size-8" };
+const SIZES: Record<NonNullable<SpinnerProps["size"]>, string> = {
+    sm: "size-3.5 border-[1.75px]",
+    md: "size-5 border-2",
+    lg: "size-8 border-[2.5px]"
+};
 
+const VARIANTS: Record<NonNullable<SpinnerProps["variant"]>, string> = {
+    default: "border-foreground-muted",
+    primary: "border-primary",
+    current: "border-current"
+};
+
+export default function Spinner({
+    size = "md",
+    variant = "default",
+    label = "Loading",
+    className
+}: SpinnerProps) {
     return (
         <span
             data-supa-ui="spinner"
             role="status"
-            aria-label="Loading"
-            className={`${cn(
-                "inline-block animate-spin rounded-full border-2 border-foreground-muted border-r-transparent",
-                sizes[size]
-            )} ${className}`}
+            aria-label={label}
+            className={cx(
+                cn(
+                    "inline-block shrink-0 motion-safe:animate-spin rounded-full border-r-transparent",
+                    SIZES[size],
+                    VARIANTS[variant]
+                ),
+                className
+            )}
         />
     );
 }

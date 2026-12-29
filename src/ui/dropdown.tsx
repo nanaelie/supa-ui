@@ -1,96 +1,190 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "../lib/cn";
+import { cn, cx } from "../lib/cn";
 
 export type DropdownEntry =
-    | { type?: "item"; label: string; icon?: React.ReactNode; onSelect?: () => void; danger?: boolean; disabled?: boolean }
-    | { type: "separator" };
+    | {
+          type?: "item";
+          label: string;
+          description?: string;
+          icon?: React.ReactNode;
+          onSelect?: () => void;
+          danger?: boolean;
+          disabled?: boolean;
+      }
+    | { type: "separator" }
+    | { type: "label"; label: string };
 
 export type DropdownProps = {
     trigger: React.ReactNode;
     items: DropdownEntry[];
-    align?: "start" | "end";
+    align?: "start" | "center" | "end";
     triggerLabel?: string;
     className?: string;
+    menuClassName?: string;
 };
 
-export default function Dropdown({ trigger, items, align = "end", triggerLabel = "Menu", className = "" }: DropdownProps) {
+const ALIGNMENTS: Record<NonNullable<DropdownProps["align"]>, string> = {
+    start: "left-0 origin-top-left",
+    center: "left-1/2 -translate-x-1/2 origin-top",
+    end: "right-0 origin-top-right"
+};
+
+export default function Dropdown({
+    trigger,
+    items,
+    align = "end",
+    triggerLabel = "Menu",
+    className,
+    menuClassName
+}: DropdownProps) {
     const [open, setOpen] = React.useState(false);
     const rootRef = React.useRef<HTMLDivElement>(null);
     const menuRef = React.useRef<HTMLDivElement>(null);
+    const triggerRef = React.useRef<HTMLElement | null>(null);
+    const menuId = React.useId();
+
+    const closeAndFocusTrigger = React.useCallback(() => {
+        setOpen(false);
+        triggerRef.current?.focus();
+    }, []);
 
     React.useEffect(() => {
         if (!open) return;
-        const onPointer = (event: MouseEvent) => {
+
+        const onPointerDown = (event: PointerEvent) => {
             if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
         };
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setOpen(false);
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                event.stopPropagation();
+                closeAndFocusTrigger();
+            } else if (event.key === "Tab") {
+                setOpen(false);
+            }
         };
-        document.addEventListener("mousedown", onPointer);
-        document.addEventListener("keydown", onKey);
-        menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus();
+
+        document.addEventListener("pointerdown", onPointerDown);
+        document.addEventListener("keydown", onKeyDown);
+
+        const frame = window.requestAnimationFrame(() => {
+            menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus();
+        });
+
         return () => {
-            document.removeEventListener("mousedown", onPointer);
-            document.removeEventListener("keydown", onKey);
+            window.cancelAnimationFrame(frame);
+            document.removeEventListener("pointerdown", onPointerDown);
+            document.removeEventListener("keydown", onKeyDown);
         };
-    }, [open]);
+    }, [open, closeAndFocusTrigger]);
 
     const onMenuKeyDown = (event: React.KeyboardEvent) => {
-        const nodes = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? []);
+        const nodes = Array.from(
+            menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? []
+        );
+        if (nodes.length === 0) return;
+
         const index = nodes.indexOf(document.activeElement as HTMLElement);
-        if (event.key === "ArrowDown") nodes[(index + 1) % nodes.length]?.focus();
-        else if (event.key === "ArrowUp") nodes[(index - 1 + nodes.length) % nodes.length]?.focus();
-        else return;
+        if (event.key === "ArrowDown") {
+            nodes[(index + 1) % nodes.length]?.focus();
+        } else if (event.key === "ArrowUp") {
+            nodes[(index - 1 + nodes.length) % nodes.length]?.focus();
+        } else if (event.key === "Home") {
+            nodes[0]?.focus();
+        } else if (event.key === "End") {
+            nodes[nodes.length - 1]?.focus();
+        } else {
+            return;
+        }
         event.preventDefault();
+    };
+
+    const setTriggerNode = (node: HTMLElement | null) => {
+        triggerRef.current = node;
     };
 
     const triggerElement = React.isValidElement(trigger)
         ? (() => {
-            const element = trigger as React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>;
-            return React.cloneElement(element, {
-                "aria-label": element.props["aria-label"] ?? triggerLabel,
-                "aria-haspopup": "menu",
-                "aria-expanded": open,
-                onClick: (event) => {
-                    element.props.onClick?.(event);
-                    setOpen((value) => !value);
-                }
-            });
-        })()
+              const element = trigger as React.ReactElement<
+                  React.ButtonHTMLAttributes<HTMLButtonElement> & { ref?: React.Ref<HTMLElement> }
+              >;
+              const originalRef = element.props.ref;
+              return React.cloneElement(element, {
+                  ref: (node: HTMLElement | null) => {
+                      setTriggerNode(node);
+                      if (typeof originalRef === "function") originalRef(node);
+                      else if (originalRef && "current" in originalRef) {
+                          (originalRef as React.MutableRefObject<HTMLElement | null>).current = node;
+                      }
+                  },
+                  "aria-label": element.props["aria-label"] ?? triggerLabel,
+                  "aria-haspopup": "menu",
+                  "aria-expanded": open,
+                  "aria-controls": open ? menuId : undefined,
+                  onClick: (event) => {
+                      element.props.onClick?.(event);
+                      setOpen((value) => !value);
+                  }
+              });
+          })()
         : (
-            <button
-                type="button"
-                aria-label={triggerLabel}
-                aria-haspopup="menu"
-                aria-expanded={open}
-                onClick={() => setOpen((value) => !value)}
-                className={cn("inline-flex cursor-pointer items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
-            >
-                {trigger}
-            </button>
-        );
+              <button
+                  ref={setTriggerNode}
+                  type="button"
+                  aria-label={triggerLabel}
+                  aria-haspopup="menu"
+                  aria-expanded={open}
+                  aria-controls={open ? menuId : undefined}
+                  onClick={() => setOpen((value) => !value)}
+                  className={cn(
+                      "inline-flex cursor-pointer items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  )}
+              >
+                  {trigger}
+              </button>
+          );
 
     return (
-        <div ref={rootRef} data-supa-ui="dropdown" className={`${cn("relative inline-flex")} ${className}`}>
+        <div
+            ref={rootRef}
+            data-supa-ui="dropdown"
+            className={cx(cn("relative inline-flex"), className)}
+        >
             {triggerElement}
 
             {open && (
                 <div
                     ref={menuRef}
+                    id={menuId}
                     role="menu"
                     onKeyDown={onMenuKeyDown}
-                    style={{ animation: "sui-pop-in 120ms ease-out" }}
-                    className={cn(
-                        "absolute top-full z-50 mt-1.5 min-w-44 rounded-md border border-border bg-popover p-1 text-sm text-foreground shadow-lg",
-                        align === "end" ? "right-0 origin-top-right" : "left-0 origin-top-left"
+                    data-supa-ui="dropdown-menu"
+                    data-sui-motion="pop"
+                    className={cx(
+                        cn(
+                            "absolute top-full z-50 mt-1.5 min-w-48 rounded-lg border border-border bg-popover p-1 text-sm text-foreground shadow-[var(--sui-shadow-popover)]",
+                            ALIGNMENTS[align]
+                        ),
+                        menuClassName
                     )}
                 >
-                    {items.map((entry, index) =>
-                        entry.type === "separator" ? (
-                            <div key={index} role="separator" className={cn("my-1 h-px bg-border")} />
-                        ) : (
+                    {items.map((entry, index) => {
+                        if (entry.type === "separator") {
+                            return <div key={`sep-${index}`} role="separator" className={cn("my-1 h-px bg-border")} />;
+                        }
+                        if (entry.type === "label") {
+                            return (
+                                <div
+                                    key={`label-${index}`}
+                                    className={cn("px-2.5 py-1.5 text-xs font-medium text-foreground-muted")}
+                                >
+                                    {entry.label}
+                                </div>
+                            );
+                        }
+                        return (
                             <button
                                 key={`${entry.label}-${index}`}
                                 role="menuitem"
@@ -98,18 +192,23 @@ export default function Dropdown({ trigger, items, align = "end", triggerLabel =
                                 disabled={entry.disabled}
                                 onClick={() => {
                                     entry.onSelect?.();
-                                    setOpen(false);
+                                    closeAndFocusTrigger();
                                 }}
                                 className={cn(
-                                    "flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent focus:bg-accent disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4",
-                                    entry.danger && "text-destructive"
+                                    "flex w-full cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-1.5 text-left outline-none transition-colors duration-100 hover:bg-accent focus:bg-accent disabled:pointer-events-none disabled:opacity-50 [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0",
+                                    entry.danger ? "text-destructive hover:bg-destructive/10 focus:bg-destructive/10" : "text-foreground"
                                 )}
                             >
                                 {entry.icon}
-                                {entry.label}
+                                <span className={cn("flex min-w-0 flex-1 flex-col")}>
+                                    <span className={cn("truncate leading-5")}>{entry.label}</span>
+                                    {entry.description && (
+                                        <span className={cn("text-xs text-foreground-muted")}>{entry.description}</span>
+                                    )}
+                                </span>
                             </button>
-                        )
-                    )}
+                        );
+                    })}
                 </div>
             )}
         </div>

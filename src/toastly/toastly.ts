@@ -4,13 +4,14 @@ import type { AlertEvent, ConfirmEvent, ToastEvent, ToastInput, ToastVariant } f
 export const TOASTLY_EVENTS = {
     add: "toastly:add-toast",
     dismiss: "toastly:dismiss-alert",
+    dismissAll: "toastly:dismiss-all",
     alert: "toastly:alert",
     confirm: "toastly:confirm"
 } as const;
 
 let counter = 0;
 
-const emit = (name: string, detail: unknown) => {
+const emit = (name: string, detail?: unknown) => {
     if (typeof window === "undefined") return false;
     window.dispatchEvent(new CustomEvent(name, { detail }));
     return true;
@@ -26,10 +27,15 @@ const add = (input: ToastInput): string => {
     return id;
 };
 
-const withVariant = (variant: ToastVariant) => (input: ToastInput) => add({ ...normalize(input), variant });
+const withVariant = (variant: ToastVariant) => (input: ToastInput) =>
+    add({ ...normalize(input), variant });
 
 const dismiss = (id: string) => {
     emit(TOASTLY_EVENTS.dismiss, { id });
+};
+
+const dismissAll = () => {
+    emit(TOASTLY_EVENTS.dismissAll);
 };
 
 type PromiseMessages<T> = {
@@ -45,9 +51,16 @@ export const toastly = {
     warning: withVariant("warning"),
     error: withVariant("error"),
     dismiss,
+    dismissAll,
 
     promise<T>(promise: Promise<T>, messages: PromiseMessages<T>): Promise<T> {
-        const id = add({ message: messages.loading, variant: "info", loading: true, autoDismiss: false });
+        const id = add({
+            message: messages.loading,
+            variant: "info",
+            loading: true,
+            autoDismiss: false
+        });
+
         return promise.then(
             (value) => {
                 dismiss(id);

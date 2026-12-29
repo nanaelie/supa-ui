@@ -41,7 +41,7 @@ const pages = [
     { id: "layout", label: "Layout & Shared", description: "Header, navbar, sidebar, footer, layout et composants partagés." }
 ] as const;
 
-const VERSION = "v0.3.11";
+const VERSION = "v0.3.13";
 
 const toastPositions = [
     "top-left", "top-center", "top-right",
@@ -256,7 +256,7 @@ export default function Home() {
                 <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 sm:px-6">
                     <div className="flex items-center gap-3">
                         <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                            <Avatar name="S" size="lg" />
+                            <Avatar name="S" size="md" />
                         </div>
                         <div>
                             <p className="text-sm font-semibold">Supa UI</p>
@@ -346,6 +346,8 @@ export default function Home() {
                                     <Row label="Variantes">
                                         <Badge>Default</Badge>
                                         <Badge variant="primary">Primary</Badge>
+                                        <Badge variant="success">Success</Badge>
+                                        <Badge variant="warning">Warning</Badge>
                                         <Badge variant="outline">Outline</Badge>
                                         <Badge variant="danger">Danger</Badge>
                                     </Row>
@@ -591,7 +593,7 @@ export default function Home() {
                                     code={`<Textarea label="Message" hint="Max 500 characters." rows={3} />`}
                                 >
                                     <Textarea label="Message" placeholder="Write your message..." rows={3} />
-                                    <Textarea label="With hint" hint="Maximum 500 characters." placeholder="Your description..." rows={2} />
+                                    <Textarea label="With count" maxLength={240} showCount hint="Maximum 240 characters." placeholder="Your description..." rows={2} />
                                     <Textarea label="With error" error="This field is required." placeholder="Required field" rows={2} />
                                     <Textarea label="Disabled" disabled placeholder="Disabled textarea" rows={2} />
                                 </Section>
@@ -606,10 +608,12 @@ export default function Home() {
                                         checked={checked}
                                         onChange={(event) => setChecked(event.target.checked)}
                                     />
+                                    <Checkbox label="Indeterminate selection" indeterminate />
                                     <Checkbox label="Subscribe to newsletter" />
+                                    <Checkbox label="With error" error="Please confirm this option." />
                                     <Checkbox label="Disabled checkbox" disabled />
                                     <Checkbox label="Disabled & checked" disabled defaultChecked />
-                                    <Badge variant={checked ? "primary" : "outline"}>{checked ? "Accepted" : "Not accepted"}</Badge>
+                                    <Badge variant={checked ? "success" : "outline"}>{checked ? "Accepted" : "Not accepted"}</Badge>
                                 </Section>
                             </div>
                         )}
@@ -727,6 +731,17 @@ export default function Home() {
                                             { value: "activity", label: "Activity", icon: <Icon name="user" />, content: <p className="text-sm text-foreground-muted">Activity tab content.</p> },
                                             { value: "settings", label: "Settings", icon: <Icon name="settings" />, content: <p className="text-sm text-foreground-muted">Settings tab content.</p> },
                                             { value: "archived", label: "Archived", disabled: true, content: null }
+                                        ]}
+                                    />
+                                    <Tabs
+                                        variant="segmented"
+                                        size="sm"
+                                        value={tab}
+                                        onChange={setTab}
+                                        items={[
+                                            { value: "overview", label: "Overview" },
+                                            { value: "activity", label: "Activity" },
+                                            { value: "settings", label: "Settings" }
                                         ]}
                                     />
                                     <p className="text-xs text-foreground-muted">
@@ -912,6 +927,16 @@ export default function Home() {
                                             }}
                                         >
                                             Lancer 8 toasts
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="secondary"
+                                            onClick={() => toastly.success({ title: "Saved changes", message: "Hovering pauses the auto-dismiss timer." })}
+                                        >
+                                            Toast avec titre
+                                        </Button>
+                                        <Button size="sm" variant="ghost" onClick={() => toastly.dismissAll()}>
+                                            Tout fermer
                                         </Button>
                                     </Row>
                                 </Section>

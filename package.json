@@ -46,10 +46,13 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && npm run build:css",
+    "dev": "npm run build:lib && npm --prefix test-sui run dev",
+    "build": "npm run build:lib && npm --prefix test-sui run build",
+    "start": "npm --prefix test-sui run start",
+    "build:lib": "tsc -p tsconfig.build.json && npm run build:css",
     "build:css": "node ./scripts/generate-css-candidates.mjs && tailwindcss -i ./src/styles.build.css -o ./dist/styles.css",
     "lint": "tsc --noEmit",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build:lib"
   },
   "peerDependencies": {
     "react": ">=18",

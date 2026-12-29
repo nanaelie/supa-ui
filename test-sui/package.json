@@ -3,18 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "nodemon --watch src --ext ts,tsx,css,txt --exec \"npm run build\"",
+    "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "predev": "npm --prefix .. install --include=dev && npm --prefix .. run build",
-    "prebuild": "npm --prefix .. install --include=dev && npm --prefix .. run build"
+    "start": "next start -p 3000 -H 0.0.0.0",
+    "lint": "eslint"
   },
   "dependencies": {
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "supa-ui": "latest"
+    "supa-ui": "file:.."
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
