@@ -26,7 +26,7 @@ async function scan(directory) {
             continue;
         }
 
-        if (!/\.(tsx?|jsx?)$/.test(entry.name) || entry.name.endsWith(".d.ts")) continue;
+        if (!/\.(tsx?|jsx?)$/.test(entry.name) || entry.name.endsWith(".d.ts") || entry.name === "icons.ts") continue;
 
         const source = await readFile(path, "utf8");
         // Strip import/export module specifiers so paths are never treated as CSS candidates

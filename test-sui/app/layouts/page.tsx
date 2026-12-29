@@ -55,7 +55,8 @@ export default function LayoutsPage() {
                     }
                     segments={[
                         { label: "Playground", href: "/" },
-                        { label: "Layouts", active: true, badge: "Preview" }
+                        { label: "Layouts", active: true, badge: "Preview" },
+                        { label: "Icons", href: "/icons" }
                     ]}
                     actions={<Badge variant="primary">{VERSION}</Badge>}
                     utilities={

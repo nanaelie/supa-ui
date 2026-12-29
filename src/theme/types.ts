@@ -63,6 +63,11 @@ export type SupaUIComponentDefaults = {
         size?: "sm" | "md" | "lg";
         variant?: "default" | "primary" | "current";
     };
+    icon?: {
+        size?: number | string;
+        color?: string;
+        strokeWidth?: number | string;
+    };
     card?: {
         variant?: "default" | "elevated" | "flat" | "outline";
         radius?: SupaUIRadius;

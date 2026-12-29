@@ -58,7 +58,8 @@
         color: inherit;
     }
 
-    [data-supa-ui] :where(img, svg) {
+    [data-supa-ui] :where(img, svg),
+    svg[data-supa-ui="icon"] {
         display: block;
     }
 
