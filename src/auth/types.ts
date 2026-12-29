@@ -32,6 +32,12 @@ export type AuthFieldConfig = {
     maxLength?: number;
     pattern?: string;
     validate?: (value: string | boolean, values: AuthFormValues) => string | undefined;
+    render?: (ctx: {
+        value: string | boolean;
+        error?: string;
+        disabled: boolean;
+        onChange: (value: string | boolean) => void;
+    }) => React.ReactNode;
 };
 
 export type AuthMessages = {
@@ -211,6 +217,12 @@ export type VerifyOtpFormProps<TResponse = unknown> = AuthBaseProps<TResponse> &
     codeLabel?: string;
     codePlaceholder?: string;
     codeLength?: number;
+    otpMode?: "numeric" | "alphanumeric";
+    otpMask?: boolean;
+    otpGroupSize?: number;
+    otpSeparator?: React.ReactNode;
+    otpSize?: "sm" | "md" | "lg";
+    otpVariant?: "default" | "filled" | "underline";
     resendLabel?: string;
     onResend?: () => Promise<void> | void;
     backToLoginHref?: string;

@@ -347,6 +347,19 @@ export default function AuthForm<TResponse = unknown>({
                         const isVisible = Boolean(visiblePasswords[field.name]);
                         const fieldDisabled = disabled || submitting || field.disabled;
 
+                        if (field.render) {
+                            return (
+                                <div key={field.name} style={styles?.field} className={cx("", classNames?.field)}>
+                                    {field.render({
+                                        value: values[field.name],
+                                        error: fieldError,
+                                        disabled: Boolean(fieldDisabled),
+                                        onChange: (nextVal) => setValue(field.name, nextVal)
+                                    })}
+                                </div>
+                            );
+                        }
+
                         if (field.type === "checkbox") {
                             return (
                                 <div key={field.name} style={styles?.field} className={cx("", classNames?.field)}>

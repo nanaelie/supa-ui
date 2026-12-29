@@ -15,6 +15,7 @@ import {
     Icon,
     Input,
     LoginForm,
+    OtpInput,
     PageHeader,
     ResetPasswordForm,
     SignupForm,
@@ -46,6 +47,9 @@ export default function AuthPage() {
     const [responseType, setResponseType] = useState<AuthResponseType>("json");
     const [useCustomPayload, setUseCustomPayload] = useState(true);
     const [redirectTarget, setRedirectTarget] = useState("/layouts");
+    const [otpVariant, setOtpVariant] = useState<"default" | "filled" | "underline">("default");
+    const [otpMask, setOtpMask] = useState(false);
+    const [standaloneOtp, setStandaloneOtp] = useState("");
     const [lastResult, setLastResult] = useState<string>("Aucune requête envoyée.");
     const [lastStatus, setLastStatus] = useState<"idle" | "success" | "error">("idle");
 
@@ -248,6 +252,9 @@ export default function AuthPage() {
                                                         endpoint="/api/auth/verify-otp"
                                                         identifier="demo@example.com"
                                                         variant={variant}
+                                                        otpVariant={otpVariant}
+                                                        otpMask={otpMask}
+                                                        otpGroupSize={3}
                                                         buildPayload={buildDemoPayload}
                                                         onResend={() => {
                                                             toastly.info("Nouveau code simulé.");
@@ -320,6 +327,48 @@ export default function AuthPage() {
                                             description="Ajoute source et locale au payload JSON envoyé."
                                             checked={useCustomPayload}
                                             onChange={(event) => setUseCustomPayload(event.target.checked)}
+                                        />
+
+                                        <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+                                            <span className="text-xs font-medium text-foreground-muted">
+                                                OtpInput variant
+                                            </span>
+                                            <div className="flex gap-1">
+                                                {(["default", "filled", "underline"] as const).map((option) => (
+                                                    <Button
+                                                        key={option}
+                                                        size="tiny"
+                                                        variant={otpVariant === option ? "primary" : "ghost"}
+                                                        onClick={() => setOtpVariant(option)}
+                                                    >
+                                                        {option}
+                                                    </Button>
+                                                ))}
+                                            </div>
+                                            <Checkbox
+                                                label="Masquer les chiffres (PIN)"
+                                                checked={otpMask}
+                                                onChange={(event) => setOtpMask(event.target.checked)}
+                                            />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>OtpInput autonome</CardTitle>
+                                        <CardDescription>Collez un code à 6 chiffres pour tester la saisie rapide.</CardDescription>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <OtpInput
+                                            length={6}
+                                            groupSize={3}
+                                            variant={otpVariant}
+                                            mask={otpMask}
+                                            value={standaloneOtp}
+                                            onChange={setStandaloneOtp}
+                                            onComplete={(code) => toastly.success(`Code complet : ${code}`)}
+                                            hint={standaloneOtp ? `Valeur : ${standaloneOtp.length} / 6` : "Ex. collez 482913"}
                                         />
                                     </CardContent>
                                 </Card>

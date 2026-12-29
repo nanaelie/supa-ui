@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Icon } from "../icons/Icon";
 import { cn, cx } from "../lib/cn";
+import OtpInput from "../ui/otp-input";
 import AuthForm from "./AuthForm";
 import type { AuthFieldConfig, VerifyOtpFormProps } from "./types";
 
@@ -11,8 +12,13 @@ export default function VerifyOtpForm<TResponse = unknown>({
     identifierFieldName = "email",
     codeFieldName = "code",
     codeLabel = "Verification code",
-    codePlaceholder = "123456",
     codeLength = 6,
+    otpMode = "numeric",
+    otpMask = false,
+    otpGroupSize = 3,
+    otpSeparator,
+    otpSize = "md",
+    otpVariant = "default",
     resendLabel = "Resend code",
     onResend,
     backToLoginHref,
@@ -23,6 +29,7 @@ export default function VerifyOtpForm<TResponse = unknown>({
     submitLabel = "Verify code",
     successMessage = "Code verified.",
     extraPayload,
+    radius,
     classNames,
     styles,
     ...rest
@@ -35,16 +42,31 @@ export default function VerifyOtpForm<TResponse = unknown>({
                 name: codeFieldName,
                 label: codeLabel,
                 type: "text",
-                placeholder: codePlaceholder,
-                autoComplete: "one-time-code",
-                inputMode: "numeric",
                 required: true,
                 minLength: codeLength,
                 maxLength: codeLength,
-                icon: <Icon name="shield" size={16} />
+                render: ({ value, error, disabled, onChange }) => (
+                    <OtpInput
+                        name={codeFieldName}
+                        label={codeLabel}
+                        length={codeLength}
+                        mode={otpMode}
+                        mask={otpMask}
+                        groupSize={otpGroupSize}
+                        separator={otpSeparator}
+                        size={otpSize}
+                        variant={otpVariant}
+                        radius={radius}
+                        disabled={disabled}
+                        error={error}
+                        value={typeof value === "string" ? value : ""}
+                        onChange={(next) => onChange(next)}
+                        classNames={{ label: "text-center" }}
+                    />
+                )
             }
         ],
-        [codeFieldName, codeLabel, codePlaceholder, codeLength]
+        [codeFieldName, codeLabel, codeLength, otpMode, otpMask, otpGroupSize, otpSeparator, otpSize, otpVariant, radius]
     );
 
     const mergedExtraPayload = React.useMemo(() => {
@@ -72,6 +94,7 @@ export default function VerifyOtpForm<TResponse = unknown>({
             {...rest}
             fields={fields}
             extraPayload={mergedExtraPayload}
+            radius={radius}
             title={title}
             description={description}
             submitLabel={submitLabel}

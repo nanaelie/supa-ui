@@ -90,6 +90,11 @@ export type SupaUIComponentDefaults = {
     checkbox?: {
         radius?: SupaUIRadius;
     };
+    otpInput?: {
+        size?: "sm" | "md" | "lg";
+        variant?: "default" | "filled" | "underline";
+        radius?: SupaUIRadius;
+    };
     link?: {
         variant?: "default" | "primary" | "secondary" | "ghost";
         size?: "sm" | "md" | "lg";
