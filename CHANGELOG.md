@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.3.0
+Toutes les modifications notables de ce projet sont documentées dans ce fichier.
+Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et ce projet respecte [Semantic Versioning](https://semver.org/lang/fr/).
+
+## [Unreleased]
+
+### Ajouté
+- Système de personnalisation complet via `SupaUIProvider`, `useSupaUI`, `useComponentDefaults`, `SUPA_UI_PRESETS` et `themeToCssVars`.
+- Tokens scopés pour les modes `light`, `dark` et `system` (`[data-sui-theme]`), les rayons (`--sui-radius-*`) et la densité (`--sui-control-*`, `--sui-card-*`).
+- Props par défaut globales (`defaults`) et personnalisation par slot (`classNames`, `styles`) sur l'ensemble des composants.
+- Nouveau composant `PortalModal` (rendu via portail React, transition fluide du bas vers le haut, héritage du thème à travers le portail, focus trap, `Escape`, `showHandle`) avec la prop `placement` (`"bottom" | "responsive" | "center"`).
+- Customizer de thème interactif dans le playground (`test-sui`) et démonstration `PortalModal` sur `/layouts` > **Create report**.
+- Documentation open source : `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, modèles d'issues/PR et workflow CI GitHub Actions.
+
+### Modifié
+- Isolation stricte de Tailwind CSS v4 avec le préfixe `sui:` et scoping sous `[data-supa-ui]` afin de garantir zéro interférence avec le projet hôte (`cx()` laisse intactes les classes utilisateur).
+- Script `test-sui/scripts/build.mjs` assurant l'installation des dépendances racine (`--include=dev`) et la compilation de `supa-ui` avant `next build` (corrige les déploiements Vercel à la racine `test-sui/`).
+
+### Corrigé
+- Correction de la fusion `tailwind-merge` dans `src/lib/cn.ts` pour `text-foreground*` et les tokens de couleur de texte (préserve les classes de taille `text-sm`, etc.).
+- Nettoyage des éléments SVG redondants dans `Checkbox`.
+
+## [0.3.0]
 
 - Première version publique : composants UI, layouts, Toastly (toasts, alertes, confirmations).
 - Variables CSS préfixées `--sui-*`.

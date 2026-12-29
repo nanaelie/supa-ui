@@ -1,0 +1,24 @@
+name: Demande de fonctionnalité
+description: Proposer un nouveau composant, une option de personnalisation ou une amélioration
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Besoin / cas d'usage
+      description: Quel problème ou besoin souhaitez-vous résoudre avec supa-ui ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+      description: Décrivez l'API, le comportement ou le composant idéal.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+      description: Optionnel — avez-vous essayé une autre approche ou un contournement ?

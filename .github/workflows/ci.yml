@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install root dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install playground dependencies
+        run: npm --prefix test-sui ci --no-audit --no-fund
+
+      - name: Type check library
+        run: npm run lint
+
+      - name: Build library & scoped CSS
+        run: npm run build:lib
+
+      - name: Verify Tailwind CSS scoping isolation
+        run: |
+          node -e '
+            const fs = require("fs");
+            const css = fs.readFileSync("dist/styles.css", "utf8");
+            const props = [...new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map(m => m[1]))];
+            const badProps = props.filter(p => !p.startsWith("--sui-") && !p.startsWith("--tw-"));
+            const utilStart = css.indexOf("@layer utilities");
+            let badUtils = [];
+            if (utilStart >= 0) {
+              let depth = 0, i = css.indexOf("{", utilStart), end = i;
+              for (; i < css.length; i++) {
+                if (css[i] === "{") depth++;
+                else if (css[i] === "}") { depth--; if (depth === 0) { end = i; break; } }
+              }
+              const utilBody = css.slice(css.indexOf("{", utilStart) + 1, end);
+              const classes = [...utilBody.matchAll(/(^|[\s,}])\.([a-zA-Z_-][a-zA-Z0-9_\\:-]*)/g)].map(m => m[2]);
+              badUtils = [...new Set(classes.filter(c => !c.startsWith("sui\\:") && !c.startsWith("sui:")))];
+            }
+            if (badProps.length || badUtils.length) {
+              console.error("CSS isolation check failed:", { badProps, badUtils });
+              process.exit(1);
+            }
+            console.log("CSS isolation check passed (" + css.length + " bytes).");
+          '
+
+      - name: Build playground
+        run: npm --prefix test-sui run build
